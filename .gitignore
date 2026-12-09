@@ -1,0 +1,59 @@
+
+# Someone else's: the original apk and anything derived from it.
+apk/
+work/
+build/
+*.apk
+*.apk.idsig
+
+# Downloaded tooling
+tools/
+
+# Packed plugins: the sources are here, the zip is a build artefact
+*.mtp
+
+# Somebody else's source, shared in confidence and not ours to publish.
+# Read it here, take ideas from it, never commit a line of it.
+reference/
+vendor/
+*-source/
+*_source/
+
+__pycache__/
+*.pyc
+tools/jadx/
+
+# Local credentials and signing material. Never commit these, even by mistake.
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+credentials/
+secrets/
+server/bot.txt
+server/supporters.txt
+server/patcher-beta.json
+
+# Local/editor state and logs
+local.properties
+.idea/
+.gradle/
+*.log
+*.bak
+*.backup
+.pytest_cache/
+.venv/
+venv/
+dist/
+id_rsa*
+id_ed25519*

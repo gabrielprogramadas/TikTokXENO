@@ -1,0 +1,14 @@
+{
+  "_comment": "The badges this project draws after a name. The list is served by the project's own badge server, which is seeded from this file. No account ids are kept here: the file is public, and an id is a person's account. Add a badge by granting it on the server instead.",
+  "_fields": {
+    "id": "anything, as long as it is unique",
+    "users": "TikTok account ids, the numeric ones that do not change with the username. Kept on the server, not in this file.",
+    "image": "a path in this repository; leave it out for the mod's own note",
+    "colour": "RRGGBB to paint the image with; leave it out to keep its own colours",
+    "title": "the heading of the window the badge opens",
+    "text": "what the window says",
+    "button": "what the window's button says",
+    "*_ru, *_uk": "the same field in that language; the app picks by the phone's language"
+  },
+  "badges": []
+}
