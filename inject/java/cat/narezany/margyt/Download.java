@@ -45,8 +45,8 @@ public final class Download {
     public static boolean isEnabled() {
         Boolean known = cached;
         if (known != null) return known;
-        Boolean read = read(KEY);
-        if (read == null) return false;  // too early to know; do not cache it
+        Boolean read = read(KEY, true);
+        if (read == null) return true;  // match MargyT; no context means keep the safe default
         cached = read;
         return read;
     }
@@ -60,7 +60,7 @@ public final class Download {
     public static boolean isAlways() {
         Boolean known = cachedAlways;
         if (known != null) return known;
-        Boolean read = read(KEY_ALWAYS);
+        Boolean read = read(KEY_ALWAYS, false);
         if (read == null) return false;
         cachedAlways = read;
         return read;
@@ -71,13 +71,13 @@ public final class Download {
         write(KEY_ALWAYS, enabled);
     }
 
-    private static Boolean read(String key) {
+    private static Boolean read(String key, boolean fallback) {
         SharedPreferences prefs = prefs();
         if (prefs == null) return null;
         try {
-            return prefs.getBoolean(key, false);
+            return prefs.getBoolean(key, fallback);
         } catch (Throwable ignored) {
-            return Boolean.FALSE;
+            return fallback;
         }
     }
 

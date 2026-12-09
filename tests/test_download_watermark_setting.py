@@ -27,6 +27,8 @@ class WatermarkDownloadSettingTest(unittest.TestCase):
         download = (ROOT / "inject/java/cat/narezany/margyt/Download.java").read_text(
             encoding="utf-8"
         )
+        self.assertIn("read(KEY, true)", download)
+        self.assertIn("if (read == null) return true", download)
         self.assertIn("video.getDownloadNoWatermarkAddr()", download)
         self.assertIn("if (usable(playing))", download)
         self.assertIn("return stamped;", download)
