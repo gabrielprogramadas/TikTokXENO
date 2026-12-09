@@ -1090,6 +1090,11 @@ final class Text {
     static final String NO_WATERMARK = pick(
             "Без водяного знака", "Без водяного знака", "Without the watermark");
 
+    static final String DL_NO_WATERMARK = pick(
+            "Скачивать без водяного знака",
+            "Завантажувати без водяного знака",
+            "Download without watermark");
+
     static final String DOWNLOAD_ALWAYS = pick(
             "Сохранять можно всё", "Зберігати можна все", "Save anything");
 

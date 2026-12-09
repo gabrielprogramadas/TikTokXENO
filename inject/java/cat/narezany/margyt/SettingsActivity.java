@@ -267,6 +267,12 @@ public final class SettingsActivity extends Activity {
                         @Override public void set(boolean on) { Comments.setNewUiEnabled(on); }
                     }));
         } else if (tab == 2) {
+            group.addView(toggleRow("download", Text.DL_NO_WATERMARK,
+                    Download.isEnabled(), new Setting() {
+                        @Override public void set(boolean on) {
+                            Download.setEnabled(on);
+                        }
+                    }));
             group.addView(regionRow());
             group.addView(countryRow());
         } else {
