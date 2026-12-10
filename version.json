@@ -1,6 +1,6 @@
 {
-  "version": "2.0.6",
-  "release": "https://github.com/gabrielprogramadas/TikTokXENO/releases/tag/v2.0.6",
+  "version": "2.1.6",
+  "release": "https://github.com/gabrielprogramadas/TikTokXENO/releases/tag/v2.1.6",
   "url": "",
-  "notes": "TikTok Xeno source release. Includes updated project documentation, private server configuration, and credential-safe repository rules. No TikTok APK is distributed."
+  "notes": "TikTok Xeno 2.1.6: removes unused mod code and an unreferenced effect plugin mock asset. A build APK is attached to the private GitHub Release."
 }

@@ -33,7 +33,6 @@ public ViewGroup.LayoutParams params;public ViewGroup.LayoutParams getLayoutPara
 'android/view/animation/DecelerateInterpolator.java':'package android.view.animation;public class DecelerateInterpolator {}',
 'android/animation/ValueAnimator.java':'package android.animation;public class ValueAnimator {int value;public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator v);}public static ValueAnimator ofInt(int a,int b){ValueAnimator v=new ValueAnimator();v.value=b;return v;}public void setDuration(long l){}public void setInterpolator(Object o){}public void addUpdateListener(AnimatorUpdateListener l){l.onAnimationUpdate(this);}public Object getAnimatedValue(){return value;}public void start(){}public void cancel(){}}',
 'cat/narezany/margyt/Accent.java':'package cat.narezany.margyt;class Accent {static int colour(){return 0xffa4c9ff;}}',
-'cat/narezany/margyt/LockArt.java':'package cat.narezany.margyt;class LockArt {static final int WIDTH=20,HEIGHT=26;static android.graphics.Bitmap get(boolean b){return null;}}'
 }
 STUBS['cat/narezany/margyt/PlayerTools.java']='package cat.narezany.margyt;class PlayerTools{static float rate=2;static int writes;static float speed(){return rate;}static boolean applyHoldRate(){writes++;return true;}}'
 STUBS['android/view/ViewGroup.java']+='}'
@@ -43,12 +42,13 @@ def mod_doubles():
     """The two helpers nearly every class of the mod now leans on.
 
     `Names` is the real one, because what it decides is what the tests are
-    about; `Probe` is the same constants with nothing behind them.
+    about. Probe constants are local test fixtures; production has no callers.
     """
-    import re
     base = ROOT / 'inject/java/cat/narezany/margyt'
-    probe = (base / 'Probe.java').read_text(encoding='utf-8')
-    constants = ' '.join(re.search(r'static final int (THEME.*?);', probe, re.S).group(1).split())
+    constants = ('THEME=0,FONTS=1,DATES=2,COLOURS=3,BADGES=4,ACCENT=5,'
+                 'DIM_PRINT=6,DIM_PASS=7,DIM_FRAME=8,PINK=9,TEXT=10,PAINT=11,'
+                 'ALPHA=12,NAMES=13,RAIL=14,FEED=15,THEME_COLOUR=16,'
+                 'DATE_FRAME=17,FONT_ONE=18,SHOWN=19,SLICE=20')
     return {
         'cat/narezany/margyt/Probe.java': 'package cat.narezany.margyt;final class Probe{static final int %s;'
             'static long start(){return 0L;}static void stop(int what,long started){}}' % constants,

@@ -19,7 +19,7 @@ TikTok's native screens remain responsible for settings the mod does not replace
 
 ## External services
 
-Some inherited features still reference public MargyT services, including badges, cat assets, and companion-patcher metadata. Those URLs contain no credentials and were kept for compatibility. The optional `server/` source is not yet configured as a replacement for those endpoints; changing them requires a deployed Xeno service.
+Some inherited features still reference public MargyT services, including badges and companion-patcher metadata. Those URLs contain no credentials and were kept for compatibility. The optional `server/` source is not yet configured as a replacement for those endpoints; changing them requires a deployed Xeno service.
 
 ## Build locally
 
@@ -45,7 +45,7 @@ python -m margyt "C:\path\to\TikTok.apk"
 ./build.sh /path/to/TikTok.apk
 ```
 
-The generated APK is written to `build/xeno.apk`. It uses TikTok's original package name, so it installs in place of the official TikTok app. The locally generated APK is not part of this repository or its source-only Releases.
+The generated APK is written to `build/margyt.apk` by default; pass `-o` to choose another path. It uses TikTok's original package name, so it installs in place of the official TikTok app. Build outputs and the supplied TikTok APK stay out of Git. Selected APK builds may be attached to private GitHub Releases.
 
 ## Optional server
 
@@ -53,7 +53,7 @@ The `server/` directory contains the optional badge, plugin, and Telegram bot se
 
 ## Updating
 
-Releases contain source code only. Automatic in-app update checks are disabled while this repository is private and no redistributable APK is attached. Update the release metadata and configure an authorized metadata endpoint only if that changes.
+GitHub Releases include their source archives and may include a selected APK asset. Automatic in-app update checks remain disabled while this repository is private.
 
 ## License and attribution
 

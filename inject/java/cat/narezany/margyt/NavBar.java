@@ -52,7 +52,7 @@ final class NavBar {
     private NavBar() {}
 
     static final String KEY = "nav_capsule";
-    /** Whether the bar stays in sight, dimmed like the rest, while the screen saver is on. */
+    /** Preserve the existing dimmed-bar preference for saved settings. */
     static final String KEY_KEEP = "nav_keep_dimmed";
     /** How long a touch where the bar was brings it back for. */
     private static final long PEEK = 5000L;
@@ -330,7 +330,6 @@ final class NavBar {
         if (index == 0) return HOME;
         if (index == count - 1) return PROFILE;
         if (index == count - 2 && count >= 4) return INBOX;
-        if (MusicTab.isTab(tab)) return MUSIC;
         if (name != null) {
             String said = name.trim().toLowerCase(Locale.ROOT);
             for (String word : MUSIC_WORDS) if (word.equals(said)) return MUSIC;
@@ -423,8 +422,6 @@ final class NavBar {
         private float dragX, dragDownX;
         private Tab dragFrom;
         /** While the drop is held: the bar recorded on its own, and the glass of the bubble over it. */
-        private final android.graphics.RenderNode barNode = new android.graphics.RenderNode("margyt-tab-bar");
-        private LiveGlass bubbleGlass;
         /** Where the drop is along the bar, and how far it has grown into the held lens (0 to 1). */
         private float dropX = Float.NaN, hold;
         private long dropAt;
@@ -854,7 +851,6 @@ final class NavBar {
 
         @Override
         public void draw(Canvas canvas) {
-            if(GlassBackdrop.capturing)return;
             if (tabs.length == 0 || body.isEmpty() || away >= 1f) return;
             int veil = away > 0f ? canvas.saveLayerAlpha(body.left - unit, body.top - 8f * unit, body.right + unit,
                     body.bottom + unit, Math.round(255f * (1f - away))) : -1;
@@ -866,24 +862,7 @@ final class NavBar {
 
             if (Design.glass()) {
                 boolean moving = settleDrop();
-                if (hold > 0.01f && tabs.length > 0 && LiveGlass.available() && canvas.isHardwareAccelerated()) {
-                    // the bar goes into a node of its own, so the bubble can show it, icons and all
-                    barNode.setPosition(0, 0, Math.max(1, wide), Math.max(1, tall));
-                    android.graphics.RecordingCanvas inside = barNode.beginRecording(Math.max(1, wide), Math.max(1, tall));
-                    glassBar(inside, ink, shell, lit);
-                    barNode.endRecording();
-                    canvas.drawRenderNode(barNode);
-                    // grows out of the resting drop into a lens a little taller than the bar
-                    float each = (body.width() - 8f * unit) / tabs.length;
-                    float restW = each / 2f - 2f * unit, restH = body.height() / 2f - 4f * unit;
-                    float heldW = each / 2f + 10f * unit, heldH = body.height() / 2f + 12f * unit;
-                    float halfW = restW + (heldW - restW) * hold, halfH = restH + (heldH - restH) * hold;
-                    box.set(dropX - halfW, body.centerY() - halfH, dropX + halfW, body.centerY() + halfH);
-                    if (bubbleGlass == null) bubbleGlass = new LiveGlass();
-                    bubbleGlass.bubble(canvas, barNode, box, 1f + 0.06f * hold, unit, hold);
-                } else {
-                    glassBar(canvas, ink, shell, lit);
-                }
+                glassBar(canvas, ink, shell, lit);
                 if (moving) {
                     View host = glassHost.get();
                     if (host != null) host.postInvalidateOnAnimation();

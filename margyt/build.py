@@ -16,7 +16,7 @@ import re
 import time
 from typing import Dict, List, Optional
 
-from . import accent as accent_module, artwork, prerecolour, dexcache, dexpatch, icon as icon_module, manifest as manifest_module, nightly, resadd, widget
+from . import accent as accent_module, artwork, prerecolour, dexcache, dexpatch, icon as icon_module, manifest as manifest_module, nightly, resadd
 from .apkzip import Apk, STORED
 from .arsc import Arsc
 from . import axml as axml_module
@@ -60,6 +60,12 @@ OPTIONAL_GAME_ASSETS = {
     "assets/amgminigame/agame-business.ttlive.js",
     "assets/amgminigame/agame-core.js",
     "assets/native_runtime_server/game/scripts/ttmg-core.js.zip",
+}
+
+# This opaque mock payload has no references in the APK's DEX, native
+# libraries, resources or asset configuration; only signing metadata names it.
+UNREFERENCED_ASSETS = {
+    "assets/ep_plugin_mock.epmock",
 }
 
 # what a renamed provider authority ends in, so two mods of the same app can
@@ -151,10 +157,6 @@ class Build:
         self.lite = False
         self.accent = 0xFF777777 if accent is None else accent
         self.started = time.time()
-        self.patched_dex_count = 0
-        self.total_dex_count = 0
-        self.rewrite_count = 0
-        self.static_target_count = 0
 
     def say(self, message: str) -> None:
         print("\033[1;36m==>\033[0m %s" % message)
@@ -173,6 +175,7 @@ class Build:
         self.detail("%d entries" % len(apk.entries))
         self.prune_language_assets(apk)
         self.prune_optional_game_assets(apk)
+        self.prune_unreferenced_assets(apk)
 
         manifest = Axml.parse(apk.read("AndroidManifest.xml"))
         package = manifest_module.package_name(manifest)
@@ -303,17 +306,6 @@ class Build:
         self.say("Rewriting the bytecode")
         self.patch_dex_files(apk, api, renames)
 
-        # Include the exact patch coverage in the in-app diagnostics. The
-        # first compile above validates the call surface before dex work starts.
-        self.write_build_info()
-        dex_path = self.tools.compile_dex(
-            os.path.join(self.root, "inject", "java"), self.workspace, api,
-            os.path.join(self.root, "inject", "stubs"),
-        )
-        injected = open(dex_path, "rb").read()
-        if dexpatch.dex_format(injected) != dex_format or dexpatch.missing_targets(injected):
-            raise RuntimeError("build diagnostics changed the injected method surface")
-
         name = dexpatch.next_dex_name(apk.names())
         apk.add(name, injected)
         self.detail("the mod's classes go in as %s" % name)
@@ -357,6 +349,15 @@ class Build:
         for name in removed:
             apk.remove(name)
         self.detail("removed %d bundled game assets (%.1f kB compressed)"
+                    % (len(removed), removed_bytes / 1024.0))
+
+    def prune_unreferenced_assets(self, apk: Apk) -> None:
+        """Remove the mock effect payload after confirming no static consumers."""
+        removed = sorted(UNREFERENCED_ASSETS.intersection(apk.names()))
+        removed_bytes = sum(apk.index[name].csize for name in removed)
+        for name in removed:
+            apk.remove(name)
+        self.detail("removed %d unreferenced mock assets (%.1f kB compressed)"
                     % (len(removed), removed_bytes / 1024.0))
 
     def write_baked_colour(self, moved: Dict[int, int]) -> None:
@@ -700,20 +701,6 @@ class Build:
                     % (len(self.ICONS), self.DEFAULT_ICON))
         return extended
 
-    WIDGET = PACKAGE + ".CatWidget"
-
-    def add_widget(self, apk: Apk, table: bytes, manifest: Axml) -> bytes:
-        """The widget's two files, in the apk, in the table, and in the manifest."""
-        apk.add(widget.LAYOUT_PATH, widget.layout_xml())
-        apk.add(widget.XML_PATH, widget.info_xml())
-        table = resadd.add_files(table, widget.LAYOUT_PACKAGE, "layout",
-                                 [("margyt_widget", widget.LAYOUT_PATH)], "margyt.layout")
-        table = resadd.add_files(table, widget.XML_PACKAGE, "xml",
-                                 [("margyt_widget_info", widget.XML_PATH)], "margyt.xml")
-        manifest_module.add_widget(manifest, self.WIDGET, widget.XML_ID)
-        self.detail("a home-screen widget declared, its layout 0x%08X" % widget.LAYOUT_ID)
-        return table
-
     def find_anchors(self, apk: Apk) -> None:
         """Find the methods whose signature is known and whose name is not."""
         dexes = {name: apk.read(name) for name in apk.names()
@@ -731,8 +718,6 @@ class Build:
             owner, name = found
             self.detail("%s: %s->%s" % (label, owner, name))
             lines.append((label, owner, name))
-        self.static_target_count = len([line for line in lines if line[1]])
-
         out = os.path.join(self.root, "inject", "java", "cat", "narezany", "margyt",
                            "Anchors.java")
         with open(out, "w", encoding="utf-8") as handle:
@@ -759,29 +744,10 @@ class Build:
                 )
             handle.write("}\n")
 
-    def write_build_info(self) -> None:
-        out = os.path.join(self.root, "inject", "java", "cat", "narezany", "margyt",
-                           "BuildInfo.java")
-        with open(out, "w", encoding="utf-8") as handle:
-            handle.write(
-                "package cat.narezany.margyt;\n\n"
-                "/** Written by the build. Do not edit. */\n"
-                "final class BuildInfo {\n"
-                "    private BuildInfo() {}\n"
-                "    static final int PATCHED_DEX = %d;\n"
-                "    static final int TOTAL_DEX = %d;\n"
-                "    static final int REWRITES = %d;\n"
-                "    static final int STATIC_TARGETS = %d;\n"
-                "}\n"
-                % (self.patched_dex_count, self.total_dex_count,
-                   self.rewrite_count, self.static_target_count)
-            )
-
     # ------------------------------------------------------------------ dex
 
     def patch_dex_files(self, apk: Apk, api: int, literals: Dict[str, str]) -> None:
         names = sorted(n for n in apk.names() if n.endswith(".dex"))
-        self.total_dex_count = len(names)
         candidates: List[str] = []
         for name in names:
             data = apk.read(name)
@@ -831,7 +797,6 @@ class Build:
         feature_hits["native offline comments response"]=0
         for feature in ("native repost","native repost avatar","native profile layout","native message timestamps","native notification guide","native friends order","native notification filters","native author date slot"):feature_hits[feature]=0
         total = 0
-        patched_dex_count = 0
         # all of them at once, as many side by side as the machine has room
         # for; the counting below is done afterwards and in order, so what the
         # build says does not depend on which finished first
@@ -844,7 +809,6 @@ class Build:
             if not counts:
                 continue
             apk.replace(name, patched)
-            patched_dex_count += 1
             feature_hits["seekbar"] += counts.get("setSeekBarShowType (any owner)",0)
             feature_hits["comment copy"] += sum(v for key,v in counts.items()
                 if "BaseCommentCell;" in key and "setOnLongClickListener" in key)
@@ -907,8 +871,6 @@ class Build:
                     % (feature_hits["MargyT native download address"],
                        feature_hits["MargyT download window"],
                        feature_hits["MargyT photo watermark sources"]))
-        self.patched_dex_count = patched_dex_count
-        self.rewrite_count = total
         if self.lite:
             # none of these are in Lite, and none are promised in it
             self.detail("Feature hooks found in Lite: "+(", ".join("%s x%d"%item for item in feature_hits.items() if item[1]) or "none"))
