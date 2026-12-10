@@ -37,14 +37,18 @@ public final class Watch implements Application.ActivityLifecycleCallbacks {
         }
         // what follows dresses TikTok's own screens, and Lite's are not those
         if (!Version.LITE) {
+            Ghost.resumed(activity);
             // TabBadges.attach(activity); // disabled by Xeno preference review
             NavBar.attach(activity);
             Md3.attach(activity);
+            CommentStyle.attach(activity);
+            ChatM3.attach(activity);
         }
     }
 
     @Override
     public void onActivityPaused(Activity activity) {
+        if (!Version.LITE) Ghost.paused(activity);
         if (here.get() == activity) {
             here = new java.lang.ref.WeakReference<Activity>(null);
         }

@@ -39,9 +39,12 @@ import java.util.Locale;
 public final class SettingsActivity extends Activity {
 
     private static final int SP = TypedValue.COMPLEX_UNIT_SP;
-    private static final String[] TABS = {"Feed", "Comments", "Advanced", "Appearance"};
-    private static final String[] TAB_ICONS = {"play_circle", "chat", "tune", "palette"};
-
+    private static final String[] TABS = {
+            "Feed", "Media", "Chat", "Navigation", "Appearance", "Advanced", "Privacy", "About"
+    };
+    private static final String[] TAB_ICONS = {
+            "play_circle", "download", "chat", "tune", "palette", "language", "visibility_off", "info"
+    };
     private Skin skin;
     private LinearLayout pageContent;
     private LinearLayout pageColumn;
@@ -49,6 +52,7 @@ public final class SettingsActivity extends Activity {
     private int systemTopInset;
     private int systemBottomInset;
     private TextView[] tabButtons;
+    private HorizontalScrollView categoryScroll;
     private int selectedTab;
 
     private M3Switch regionToggle;
@@ -60,6 +64,8 @@ public final class SettingsActivity extends Activity {
     private TextView countryDetail;
     private TextView iconValue;
     private TextView accentValue;
+    private TextView avatarShapeValue;
+    private TextView downloadQualityValue;
     private ImageView iconPreview;
 
     @Override
@@ -177,67 +183,61 @@ public final class SettingsActivity extends Activity {
         return bar;
     }
 
-    /** A compact brand header gives Xeno's settings their own identity. */
+    /** A compact heading keeps the controls, rather than decoration, in focus. */
     private View hero() {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(18), dp(16), dp(18), dp(16));
-        GradientDrawable surface = new GradientDrawable();
-        surface.setColor(skin.card);
-        surface.setCornerRadius(dp(24));
-        surface.setStroke(dp(1), (skin.muted() & 0x00FFFFFF) | 0x33000000);
-        card.setBackground(surface);
-
-        ImageView mark = new ImageView(this);
-        mark.setImageDrawable(SettingsGlyph.make("flare", Accent.colour()));
-        GradientDrawable markSurface = new GradientDrawable();
-        markSurface.setColor(skin.page);
-        markSurface.setCornerRadius(dp(18));
-        markSurface.setStroke(dp(1), (skin.muted() & 0x00FFFFFF) | 0x55000000);
-        mark.setBackground(markSurface);
-        int markSize = dp(52);
-        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(markSize, markSize);
-        markParams.rightMargin = dp(16);
-        card.addView(mark, markParams);
-
-        LinearLayout words = new LinearLayout(this);
-        words.setOrientation(LinearLayout.VERTICAL);
-        TextView brand = label("XENO");
-        brand.setTextSize(SP, 22);
-        brand.setLetterSpacing(0.12f);
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(24), dp(12), dp(24), dp(12));
+        TextView brand = label("Xeno settings");
+        brand.setTextSize(SP, 26);
+        brand.setTypeface(medium());
         brand.setTextColor(skin.text);
-        words.addView(brand);
-        TextView subtitle = detail(Text.XENO_SUBTITLE);
-        subtitle.setPadding(0, dp(3), 0, 0);
-        words.addView(subtitle);
-        card.addView(words, grow());
-
+        header.addView(brand);
+        TextView subtitle = detail("Feed, media, navigation, and appearance.");
+        subtitle.setPadding(0, dp(5), 0, 0);
+        header.addView(subtitle);
         LinearLayout.LayoutParams outer = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        outer.setMargins(dp(16), dp(8), dp(16), dp(8));
-        card.setLayoutParams(outer);
-        return card;
+        outer.setMargins(0, dp(2), 0, dp(2));
+        header.setLayoutParams(outer);
+        return header;
     }
 
-    private View section(String value) {
-        TextView view = new TextView(this);
-        view.setText(value);
-        view.setTextColor(accentInk());
-        view.setTextSize(SP, 13);
-        view.setTypeface(medium());
-        view.setLetterSpacing(0.04f);
-        view.setPadding(dp(28), dp(24), dp(16), dp(8));
-        return view;
+    private View categoryHeader(String title) {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(28), dp(18), dp(28), dp(8));
+        TextView heading = label(title);
+        heading.setTextSize(SP, 24);
+        heading.setTypeface(medium());
+        header.addView(heading);
+        return header;
+    }
+
+    private View subsection(String title, String subtitle) {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(28), dp(16), dp(28), dp(8));
+        TextView heading = label(title);
+        heading.setTextSize(SP, 15);
+        heading.setTypeface(medium());
+        heading.setPadding(0, 0, 0, 0);
+        header.addView(heading);
+        if (subtitle != null && subtitle.length() > 0) {
+            TextView description = detail(subtitle);
+            description.setPadding(0, dp(4), 0, 0);
+            header.addView(description);
+        }
+        return header;
     }
 
     // ---------------------------------------------------------- categories
 
     private View tabBar() {
-        HorizontalScrollView scroll = new HorizontalScrollView(this);
-        scroll.setHorizontalScrollBarEnabled(false);
-        scroll.setClipToPadding(false);
-        scroll.setPadding(dp(12), dp(2), dp(12), dp(4));
+        categoryScroll = new HorizontalScrollView(this);
+        categoryScroll.setHorizontalScrollBarEnabled(false);
+        categoryScroll.setClipToPadding(false);
+        categoryScroll.setPadding(dp(12), dp(2), dp(12), dp(4));
 
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
@@ -268,9 +268,9 @@ public final class SettingsActivity extends Activity {
                 @Override public void onClick(View v) { showTab(index); }
             });
         }
-        scroll.addView(tabs, new ViewGroup.LayoutParams(
+        categoryScroll.addView(tabs, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return scroll;
+        return categoryScroll;
     }
 
     private void showTab(int index) {
@@ -292,27 +292,48 @@ public final class SettingsActivity extends Activity {
                 }
                 tabButtons[i].setSelected(selected);
             }
+            final TextView selectedButton = tabButtons[index];
+            if (categoryScroll != null) {
+                categoryScroll.post(new Runnable() {
+                    @Override public void run() {
+                        int target = selectedButton.getLeft()
+                                - Math.max(0, (categoryScroll.getWidth()
+                                - selectedButton.getWidth()) / 2);
+                        categoryScroll.smoothScrollTo(Math.max(0, target), 0);
+                    }
+                });
+            }
         }
         if (pageContent == null) return;
 
         pageContent.removeAllViews();
-        pageContent.addView(section(TABS[index]));
-        pageContent.addView(wrap(features(index)));
-        if (index == 2) pageContent.addView(note());
+        pageContent.addView(categoryHeader(TABS[index]));
+        populateTab(index);
+        if (index == 5) pageContent.addView(note());
         refresh();
     }
 
     // -------------------------------------------------------------- lists
 
-    private Expressive.Group features(int tab) {
-        Expressive.Group group = new Expressive.Group(this, skin.card,
-                Accent.colour());
+    private Expressive.Group group() {
+        return new Expressive.Group(this, skin.card, Accent.colour());
+    }
+
+    private void addGroup(String title, String subtitle, Expressive.Group group) {
+        if (group.getChildCount() == 0) return;
+        pageContent.addView(subsection(title, subtitle));
+        pageContent.addView(wrap(group));
+    }
+
+    private void populateTab(int tab) {
+        Expressive.Group group;
         if (tab == 0) {
+            group = group();
             group.addView(toggleRow("block", "Hide ads", Feed.isEnabled(),
                     new Setting() {
                         @Override public void set(boolean on) { Feed.setEnabled(on); }
                     }));
-            group.addView(toggleRow("visibility_off", "Hide live streams",
+            group.addView(toggleRow("visibility_off", "Hide LIVE streams",
                     Feed.hides(Feed.KEY_LIVE), new Setting() {
                         @Override public void set(boolean on) { Feed.setHides(Feed.KEY_LIVE, on); }
                     }));
@@ -324,16 +345,20 @@ public final class SettingsActivity extends Activity {
                     Feed.hides(Feed.KEY_STORIES), new Setting() {
                         @Override public void set(boolean on) { Feed.setHides(Feed.KEY_STORIES, on); }
                     }));
+            addGroup("Content filters", "Remove selected content from your feed.", group);
+
+            group = group();
             group.addView(toggleRow("person_off", "Hide suggested posts",
                     Feed.hides(Feed.KEY_SUGGESTIONS), new Setting() {
-                        @Override public void set(boolean on) { Feed.setHides(Feed.KEY_SUGGESTIONS, on); }
+                        @Override public void set(boolean on) {
+                            Feed.setHides(Feed.KEY_SUGGESTIONS, on);
+                        }
                     }));
-        } else if (tab == 1) {
-            group.addView(toggleRow("chat", "New comment layout",
-                    Comments.isNewUiEnabled(), new Setting() {
-                        @Override public void set(boolean on) { Comments.setNewUiEnabled(on); }
-                    }));
-        } else if (tab == 2) {
+            addGroup("Recommendations", "Control posts suggested by TikTok.", group);
+            return;
+        }
+        if (tab == 1) {
+            group = group();
             group.addView(toggleRow("download", Text.DOWNLOAD_WINDOW,
                     VideoActions.windowOn(), new Setting() {
                         @Override public void set(boolean on) { VideoActions.setWindow(on); }
@@ -344,23 +369,62 @@ public final class SettingsActivity extends Activity {
                     }));
             group.addView(toggleRow("download", Text.DOWNLOAD_NO_WATERMARK,
                     Download.isEnabled(), new Setting() {
-                        @Override public void set(boolean on) {
-                            Download.setEnabled(on);
-                        }
+                        @Override public void set(boolean on) { Download.setEnabled(on); }
                     }));
+            group.addView(downloadQualityRow());
+            addGroup("Video downloads", "Choose how the native download action handles video.", group);
+
+            group = group();
             group.addView(toggleRow("account_circle", Text.AVATAR_BUTTON,
                     Avatars.isEnabled(), new Setting() {
                         @Override public void set(boolean on) { Avatars.setEnabled(on); }
                     }));
-            group.addView(regionRow());
-            group.addView(countryRow());
-        } else {
-            group.addView(accentRow());
-            group.addView(iconRow());
+            addGroup("Saved media", "Keep the avatar save action available on profile images.", group);
+            return;
+        }
+        if (tab == 2) {
+            group = group();
+            group.addView(toggleRow("chat", "Material comment layout",
+                    Comments.isNewUiEnabled(), new Setting() {
+                        @Override public void set(boolean on) { Comments.setNewUiEnabled(on); }
+                    }));
+            addGroup("Comment display", "Choose the mod's comment presentation.", group);
+
+            group = group();
+            group.addView(toggleRow("chat", "Material direct messages",
+                    "Restyle private chat conversations with Material shapes and controls.",
+                    ChatM3.isEnabled(), new Setting() {
+                        @Override public void set(boolean on) { ChatM3.setEnabled(on); }
+                    }));
+            addGroup("Direct messages", "Customize private conversation screens.", group);
+
+            group = group();
+            group.addView(toggleRow("chat", "Save comments offline",
+                    "Archive comments when a video is saved for offline playback.",
+                    OfflineComments.isEnabled(), new Setting() {
+                        @Override public void set(boolean on) { OfflineComments.setEnabled(on); }
+                    }));
+            group.addView(offlineCommentCountRow());
+            addGroup("Offline archive", "Optional. Larger archives use more storage.", group);
+            return;
+        }
+        if (tab == 3) {
+            group = group();
             group.addView(toggleRow("tune", Text.NAV_CAPSULE,
                     NavBar.isEnabled(), new Setting() {
                         @Override public void set(boolean on) { NavBar.setEnabled(on); }
                     }));
+            addGroup("Bottom navigation", "Use the compact Xeno bar or TikTok's default bar.", group);
+            return;
+        }
+        if (tab == 4) {
+            group = group();
+            group.addView(accentRow());
+            group.addView(iconRow());
+            group.addView(avatarShapeRow());
+            addGroup("Colors and icons", "Set the app accent, launcher icon, and avatar crop.", group);
+
+            group = group();
             group.addView(toggleRow("play_circle", Text.MD3_FEED,
                     Md3.isOn(Md3.KEY_FEED), new Setting() {
                         @Override public void set(boolean on) { Md3.set(Md3.KEY_FEED, on); }
@@ -377,8 +441,75 @@ public final class SettingsActivity extends Activity {
                     Md3.isOn(Md3.KEY_ICONS), new Setting() {
                         @Override public void set(boolean on) { Md3.set(Md3.KEY_ICONS, on); }
                     }));
+            addGroup("Material style", "Enable the Xeno style only on the screens you choose.", group);
+            return;
         }
-        return group;
+
+        if (tab == 5) {
+            group = group();
+            group.addView(regionRow());
+            group.addView(countryRow());
+            addGroup("Region", "Choose whether TikTok uses the selected country.", group);
+            return;
+        }
+        if (tab == 6) {
+            group = group();
+            group.addView(toggleRow("visibility_off", "Ghost mode", Ghost.on(Ghost.KEY), new Setting() {
+                @Override public void set(boolean on) {
+                    Ghost.set(Ghost.KEY, on);
+                    showTab(selectedTab);
+                }
+            }));
+            if (Ghost.on(Ghost.KEY)) {
+                group.addView(ghostToggle("Hide online status", Ghost.ONLINE));
+                group.addView(ghostToggle("Suppress read receipts", Ghost.READ));
+                group.addView(ghostToggle("Hide typing status", Ghost.TYPING));
+                group.addView(ghostToggle("Hide story views", Ghost.STORIES));
+                group.addView(ghostToggle("Hide profile visits", Ghost.PROFILES));
+                group.addView(ghostToggle("Hide video view reports", Ghost.VIEWS));
+            }
+            addGroup("Ghost mode", "Choose which activity signals TikTok can send.", group);
+
+            group = group();
+            group.addView(toggleRow("link", "Clean copied TikTok links",
+                    "Remove referral parameters and resolve supported short links.",
+                    ShareLinks.enabled(), new Setting() {
+                        @Override public void set(boolean on) { ShareLinks.setEnabled(on); }
+                    }));
+            addGroup("Shared links", "Copied TikTok links only; other clipboard content is unchanged.", group);
+            return;
+        }
+        if (tab == 7) {
+            group = group();
+            group.addView(aboutRow("Purpose",
+                    "TikTok Xeno is a lightweight mod: useful controls and focused customization, without adding features just to fill the app."));
+            group.addView(aboutRow("Version", Version.MOD));
+            addGroup("TikTok Xeno", "A mod built to keep TikTok's core experience intact.", group);
+
+            group = group();
+            group.addView(aboutRow("TTStar", "Base project by Bebrazui."));
+            group.addView(aboutRow("MargyT", "Upstream mod implementations and patching approach by Narezany."));
+            group.addView(aboutRow("TT Extras", "Ghost-mode implementation credited by MargyT to dev.glasstt.extras."));
+            addGroup("Credits", "Third-party license and attribution details are in the repository documentation.", group);
+        }
+    }
+
+    private View ghostToggle(String title, final String key) {
+        return toggleRow("visibility_off", title, Ghost.on(key), new Setting() {
+            @Override public void set(boolean on) { Ghost.set(key, on); }
+        });
+    }
+
+    private View aboutRow(String title, String description) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setPadding(dp(16), dp(12), dp(16), dp(12));
+        item.addView(label(title));
+        TextView text = detail(description);
+        text.setPadding(0, dp(5), 0, 0);
+        item.addView(text, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return item;
     }
 
     private View regionRow() {
@@ -447,13 +578,27 @@ public final class SettingsActivity extends Activity {
     }
 
     private View toggleRow(String glyph, String title, boolean on, final Setting setting) {
+        return toggleRow(glyph, title, null, on, setting);
+    }
+
+    private View toggleRow(String glyph, String title, String summary,
+                           boolean on, final Setting setting) {
         LinearLayout row = row();
         final View lead = icon(glyph, true, 40);
         if (lead instanceof Expressive.Badge) {
             ((Expressive.Badge) lead).set(on, false);
         }
         row.addView(lead);
-        row.addView(label(title), grow());
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(0, dp(3), dp(10), dp(3));
+        words.addView(label(title));
+        if (summary != null && summary.length() > 0) {
+            TextView description = detail(summary);
+            description.setPadding(0, dp(4), 0, 0);
+            words.addView(description);
+        }
+        row.addView(words, grow());
 
         final M3Switch toggle = new M3Switch(this);
         toggle.colours(Accent.colour(), skin.muted(), skin.card);
@@ -474,6 +619,95 @@ public final class SettingsActivity extends Activity {
             @Override public void onClick(View v) { toggle.performClick(); }
         });
         return sized(row, 56);
+    }
+
+    private View downloadQualityRow() {
+        LinearLayout row = row();
+        row.addView(icon("download", false, 40));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(0, dp(2), 0, dp(2));
+        words.addView(label("Download quality"));
+        downloadQualityValue = detail(downloadQualityName(DownloadQuality.mode()));
+        downloadQualityValue.setPadding(0, dp(4), 0, 0);
+        words.addView(downloadQualityValue);
+        row.addView(words, grow());
+        row.addView(chevron());
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickDownloadQuality(); }
+        });
+        return sized(row, 64);
+    }
+
+    private void pickDownloadQuality() {
+        Panel panel = Panel.with(this, skin, "Download quality").compact();
+        final int current = DownloadQuality.mode();
+        final int[] modes = {0, 1, 2};
+        final String[] labels = {
+                "TikTok default",
+                "Prefer highest bitrate",
+                "Prefer lowest bitrate"
+        };
+        for (int i = 0; i < modes.length; i++) {
+            final int mode = modes[i];
+            panel.option(labels[i], mode == current || (mode == 0 && current == 3),
+                    false, new Panel.Click() {
+                        @Override public void on() {
+                            boolean changed = DownloadQuality.mode() != mode;
+                            DownloadQuality.setMode(mode);
+                            refresh();
+                            if (changed) restartNotice();
+                        }
+                    });
+        }
+        panel.quiet("Cancel", null).show();
+    }
+
+    private static String downloadQualityName(int mode) {
+        if (mode == 1) return "Prefer highest bitrate";
+        if (mode == 2) return "Prefer lowest bitrate";
+        return "TikTok default";
+    }
+
+    private View offlineCommentCountRow() {
+        LinearLayout row = row();
+        row.addView(icon("chat", false, 40));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(0, dp(2), 0, dp(2));
+        words.addView(label("Archive size"));
+        final TextView value = detail(OfflineComments.requestedCount()
+                + " comments per video");
+        value.setPadding(0, dp(4), 0, 0);
+        words.addView(value);
+        row.addView(words, grow());
+        row.addView(chevron());
+        row.setContentDescription("Archive size");
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                pickOfflineCommentCount(value);
+            }
+        });
+        return sized(row, 64);
+    }
+
+    private void pickOfflineCommentCount(final TextView value) {
+        Panel panel = Panel.with(this, skin, "Archive size").compact();
+        final int[] counts = {10, 25, 50, 100, 250, 500, 1000};
+        final int current = OfflineComments.requestedCount();
+        for (int count : counts) {
+            final int chosen = count;
+            panel.option(chosen + (chosen == 1 ? " comment" : " comments"),
+                    chosen == current, false, new Panel.Click() {
+                        @Override public void on() {
+                            boolean changed = OfflineComments.requestedCount() != chosen;
+                            OfflineComments.setRequestedCount(chosen);
+                            value.setText(chosen + " comments per video");
+                            if (changed) restartNotice();
+                        }
+                    });
+        }
+        panel.quiet("Cancel", null).show();
     }
 
     private View iconRow() {
@@ -526,6 +760,47 @@ public final class SettingsActivity extends Activity {
         return sized(row, 64);
     }
 
+    private View avatarShapeRow() {
+        LinearLayout row = row();
+        row.addView(icon("account_circle", false, 40));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(0, dp(2), 0, dp(2));
+        words.addView(label("Avatar shape"));
+        avatarShapeValue = detail(avatarShapeName(AvatarShape.chosen()));
+        avatarShapeValue.setPadding(0, dp(4), 0, 0);
+        words.addView(avatarShapeValue);
+        row.addView(words, grow());
+        row.addView(chevron());
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickAvatarShape(); }
+        });
+        return sized(row, 64);
+    }
+
+    private void pickAvatarShape() {
+        Panel panel = Panel.with(this, skin, "Avatar shape").compact();
+        final String current = AvatarShape.chosen();
+        for (String shape : AvatarShape.ALL) {
+            final String chosen = shape;
+            panel.option(avatarShapeName(chosen), chosen.equals(current), false,
+                    new Panel.Click() {
+                        @Override public void on() {
+                            boolean changed = !chosen.equals(AvatarShape.chosen());
+                            AvatarShape.choose(SettingsActivity.this, chosen);
+                            refresh();
+                            if (changed) restartNotice();
+                        }
+                    });
+        }
+        panel.quiet("Cancel", null).show();
+    }
+
+    private static String avatarShapeName(String shape) {
+        if (shape == null || shape.length() == 0) return "Circle";
+        return Character.toUpperCase(shape.charAt(0)) + shape.substring(1);
+    }
+
     private void pickAccent() {
         Panel panel = Panel.with(this, skin, "Color Accent").compact();
         final int[] palette = Accent.palette();
@@ -550,7 +825,7 @@ public final class SettingsActivity extends Activity {
 
     private View note() {
         TextView view = new TextView(this);
-        view.setText("Region changes take effect after you restart TikTok.");
+        view.setText("Region changes take effect after you reload the app.");
         view.setTextColor(skin.muted());
         view.setTextSize(SP, 13);
         view.setLineSpacing(0, 1.15f);
@@ -585,6 +860,12 @@ public final class SettingsActivity extends Activity {
         if (iconValue != null) iconValue.setText(iconName(which));
         if (accentValue != null) {
             accentValue.setText(String.format(Locale.ROOT, "#%06X", Accent.colour() & 0xFFFFFF));
+        }
+        if (avatarShapeValue != null) {
+            avatarShapeValue.setText(avatarShapeName(AvatarShape.chosen()));
+        }
+        if (downloadQualityValue != null) {
+            downloadQualityValue.setText(downloadQualityName(DownloadQuality.mode()));
         }
         if (iconPreview != null) {
             Bitmap art = Launcher.preview(which);

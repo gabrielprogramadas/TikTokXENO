@@ -48,7 +48,7 @@ import java.util.Set;
  * exactly what TikTok asked for.
  */
 public final class Comments {
-    static void reloadSettings(){copyEnabled=null;newUiEnabled=null;}
+    static void reloadSettings(){copyEnabled=null;}
 
     private Comments() {}
     public static void mark(View cell) {
@@ -100,7 +100,6 @@ public final class Comments {
 
     /** The refined comment list: time beside the name, M3 controls and a pill input. */
     public static final String KEY_NEW_UI = "comment_new_ui";
-    private static volatile Boolean newUiEnabled;
 
     public static boolean isNewUiEnabled() {
         // Read it every time: the switch lives in this process too, and a
@@ -117,13 +116,13 @@ public final class Comments {
     }
 
     public static void setNewUiEnabled(boolean enabled) {
-        newUiEnabled = Boolean.valueOf(enabled);
         try {
             Context context = Margy.context();
             if (context != null) context.getSharedPreferences(Margy.PREFS,
                     Context.MODE_PRIVATE).edit().putBoolean(KEY_NEW_UI, enabled).apply();
         } catch (Throwable ignored) {
         }
+        CommentStyle.refresh();
     }
 
     /**

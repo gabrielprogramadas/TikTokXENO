@@ -30,6 +30,7 @@ public final class MargyProvider extends ContentProvider {
         if (context == null) return true;
         Margy.attach(context);
         Diary.note("start-up hook ran");
+        if (!Version.LITE) Ghost.start();
         try {
             Context application = context.getApplicationContext();
             if (application instanceof Application) {

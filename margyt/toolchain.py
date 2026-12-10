@@ -173,21 +173,31 @@ class Toolchain:
             os.makedirs(path)
 
         classpath = self.android_jar
+        stubs_jar = None
         if stubs_dir:
             stub_sources = _java_under(stubs_dir)
             if stub_sources:
                 _run(["javac", "-nowarn", "-Xlint:-options", "-encoding", "UTF-8",
-                      "-cp", self.android_jar, "--release", "17", "-d", stubs]
-                     + stub_sources)
-                classpath = self.android_jar + os.pathsep + stubs
+                      "-cp", self.android_jar, "-source", "17", "-target", "17",
+                      "-d", stubs] + stub_sources)
+                # javac on some Windows JDK builds does not discover classpath
+                # directories reliably. Keep the compile-only stubs in a jar.
+                stubs_jar = os.path.join(out_dir, "stubs.jar")
+                with zipfile.ZipFile(stubs_jar, "w", zipfile.ZIP_DEFLATED) as archive:
+                    for path in _classes_under(stubs):
+                        archive.write(path, os.path.relpath(path, stubs).replace(os.sep, "/"))
+                classpath = self.android_jar + os.pathsep + stubs_jar
 
         sources = _java_under(sources_dir)
         if not sources:
             raise RuntimeError("no java sources under %s" % sources_dir)
 
+        # The build JDK is pinned to 17. -source/-target keep bytecode at 17
+        # while avoiding a Windows ZipFS close failure triggered by --release.
         _run(
             ["javac", "-nowarn", "-Xlint:-options", "-encoding", "UTF-8",
-             "-cp", classpath, "--release", "17", "-d", classes] + sources
+             "-cp", classpath, "-source", "17", "-target", "17",
+             "-d", classes] + sources
         )
         class_files = _classes_under(classes)
         # One archive avoids Windows' command-line limit as the mod grows.
@@ -198,8 +208,8 @@ class Toolchain:
                 archive.write(path, os.path.relpath(path, classes).replace(os.sep, "/"))
         command = [_java(), "-cp", self.r8, "com.android.tools.r8.D8", "--release",
                    "--min-api", str(min_api), "--lib", self.android_jar]
-        if stubs_dir and _classes_under(stubs):
-            command += ["--classpath", stubs]
+        if stubs_jar:
+            command += ["--classpath", stubs_jar]
         _run(command + ["--output", dex, program])
         return os.path.join(dex, "classes.dex")
 

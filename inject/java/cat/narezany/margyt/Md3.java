@@ -365,6 +365,8 @@ final class Md3 {
         long now = SystemClock.uptimeMillis();
         if (now - coloured < 500L) return;
         coloured = now;
+        ProfileMd3.refresh();
+        InboxMd3.tick();
         View[] views;
         Shape[] shapes;
         synchronized (WORN) {
@@ -608,7 +610,8 @@ final class Md3 {
     }
 
     /** What TikTok 47.2 calls the views that have no class of their own to be known by. */
-    private static int feedLeft, feedSearch, feedTop, profileRoot, profileTabs, statNumber;
+    private static int feedLeft, feedSearch, feedTop, profileRoot, profileTabs, statNumber,
+            profileHead, profileColumn, profileEdit, profileHandle, profileCollege, inboxList;
     private static boolean named;
 
     private static void names(Context context) {
@@ -620,9 +623,15 @@ final class Md3 {
             feedLeft = resources.getIdentifier("k_2", "id", pack);
             feedSearch = resources.getIdentifier("k_5", "id", pack);
             feedTop = resources.getIdentifier("uvh", "id", pack);
-            profileRoot = resources.getIdentifier("t7i", "id", pack);
-            profileTabs = resources.getIdentifier("z2h", "id", pack);
-            statNumber = resources.getIdentifier("t7t", "id", pack);
+            profileRoot = resources.getIdentifier("tkc", "id", pack);
+            profileTabs = resources.getIdentifier("zmq", "id", pack);
+            statNumber = resources.getIdentifier("tl6", "id", pack);
+            profileHead = resources.getIdentifier("ti2", "id", pack);
+            profileColumn = resources.getIdentifier("tkf", "id", pack);
+            profileEdit = resources.getIdentifier("q4c", "id", pack);
+            profileHandle = resources.getIdentifier("tg5", "id", pack);
+            profileCollege = resources.getIdentifier("t3i", "id", pack);
+            inboxList = resources.getIdentifier("lcy", "id", pack);
             Diary.detail("md3: names " + (feedLeft != 0 ? 1 : 0) + (feedSearch != 0 ? 1 : 0) + (profileRoot != 0 ? 1 : 0)
                     + (profileTabs != 0 ? 1 : 0) + (statNumber != 0 ? 1 : 0));
         } catch (Throwable error) {
@@ -683,6 +692,7 @@ final class Md3 {
         @Override
         public boolean onPreDraw() {
             try {
+                InboxMd3.frame();
                 FeedRail.icons();
                 recolour();
                 // Every row there is, every frame: which of them begins a group
@@ -754,6 +764,13 @@ final class Md3 {
                 if (id == statNumber) {
                     stats(view);
                     return;
+                }
+                if (id == profileColumn && view instanceof ViewGroup) {
+                    ProfileMd3.column((ViewGroup) view, on(PROFILE), profileHead,
+                            profileEdit, profileHandle, profileCollege, profileTabs);
+                }
+                if (id == inboxList && view instanceof ViewGroup) {
+                    InboxMd3.list((ViewGroup) view, on(INBOX));
                 }
             }
             if (BurnEye.eye(view)) {
@@ -1033,7 +1050,8 @@ final class Md3 {
     static void attach(Activity activity) {
         try {
             String name = activity.getClass().getName();
-            if (!name.endsWith(".SplashActivity") && !name.endsWith(".MainActivity")) return;
+            if (!name.endsWith(".SplashActivity") && !name.endsWith(".MainActivity")
+                    && !name.endsWith(".UserProfileHostActivity")) return;
             View root = activity.getWindow().getDecorView();
             Object known = root.getTag(WATCHED);
             Screen screen;

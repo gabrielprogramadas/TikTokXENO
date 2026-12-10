@@ -72,7 +72,7 @@ def _sha(*parts: bytes) -> str:
 
 
 def _rules_for_dex(dex: bytes, rules: bytes, has_download_hook: Optional[bool] = None) -> bytes:
-    """Include the MargyT download-port rules only in DEXes they can affect."""
+    """Include scoped rewrite rules only in DEXes they can affect."""
     begin = b"CACHE-SCOPE-BEGIN margyt-download-port"
     end = b"CACHE-SCOPE-END margyt-download-port"
     baseline = rules
@@ -99,6 +99,44 @@ def _rules_for_dex(dex: bytes, rules: bytes, has_download_hook: Optional[bool] =
         scoped.append(baseline[start_at:stop])
         baseline = baseline[:start_at] + baseline[stop:]
 
+    clipboard_scoped = []
+    clipboard_begin = b"CACHE-SCOPE-BEGIN xeno-share-links"
+    clipboard_end = b"CACHE-SCOPE-END xeno-share-links"
+    while True:
+        marker = baseline.find(clipboard_begin)
+        if marker < 0:
+            break
+        end_at = baseline.find(clipboard_end, marker + len(clipboard_begin))
+        if end_at < 0:
+            raise RuntimeError("incomplete scoped share-link DEX rule block")
+        stop = baseline.find(b"\n", end_at)
+        stop = len(baseline) if stop < 0 else stop + 1
+        line_start = baseline.rfind(b"\n", 0, marker) + 1
+        if not baseline[stop:].strip():
+            start_at = baseline.rfind(b"\n", 0, marker)
+            if start_at < 0:
+                start_at = 0
+        else:
+            start_at = line_start
+        clipboard_scoped.append(baseline[start_at:stop])
+        baseline = baseline[:start_at] + baseline[stop:]
+
+    profile_scoped = []
+    profile_begin = b"CACHE-SCOPE-BEGIN xeno-profile-header"
+    profile_end = b"CACHE-SCOPE-END xeno-profile-header"
+    while True:
+        marker = baseline.find(profile_begin)
+        if marker < 0:
+            break
+        end_at = baseline.find(profile_end, marker + len(profile_begin))
+        if end_at < 0:
+            raise RuntimeError("incomplete scoped profile-header DEX rule block")
+        stop = baseline.find(b"\n", end_at)
+        stop = len(baseline) if stop < 0 else stop + 1
+        line_start = baseline.rfind(b"\n", 0, marker) + 1
+        profile_scoped.append(baseline[line_start:stop])
+        baseline = baseline[:line_start] + baseline[stop:]
+
     referenced = (has_download_hook is True or
                   (has_download_hook is None and _dex_references_download_hooks(dex)))
     if not referenced:
@@ -106,11 +144,12 @@ def _rules_for_dex(dex: bytes, rules: bytes, has_download_hook: Optional[bool] =
         # affect this DEX. Excluding it keeps unrelated cache keys unchanged.
         baseline = baseline.replace(
             b"    counts.update(rewrite_download_port(root, dex))\n", b"", 1)
-    if not scoped:
-        return baseline
-    if referenced:
-        return baseline + b"\n".join(scoped)
-    return baseline
+    active = scoped if referenced else []
+    if b"setPrimaryClip" in dex:
+        active = active + clipboard_scoped
+    if b"HeaderBaseContainerComponent" in dex:
+        active = active + profile_scoped
+    return baseline + b"\n".join(active) if active else baseline
 
 
 def _dex_references_download_hooks(dex: bytes) -> bool:

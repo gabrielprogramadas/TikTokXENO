@@ -9,12 +9,13 @@ The repository is private. Keep it private unless its owner explicitly approves 
 - **Feed:** hide ads, LIVE streams, photo posts, stories, and suggested posts; hide creators or recommendation cards from a post menu.
 - **Comments:** custom comment layout, text selection and copying, comment archives for offline viewing, and comment actions.
 - **Media and playback:** download available video qualities, photos, and audio; task progress and retry; playback speed, seeking, and frame capture.
-- **Appearance:** accent and theme colors, AMOLED surfaces, app icon choices, fonts, and profile appearance controls.
+- **Appearance:** accent and theme colors, AMOLED surfaces, app icon choices, fonts, profile layout, and Material styling for the feed, profile, inbox, direct messages, and comment sheet.
 - **Messages:** pinned friends, message timestamps, favorite stickers, repost controls, and streak tools.
+- **Privacy:** optional Ghost controls for presence, read receipts, typing, and view reports; copied TikTok links can be cleaned of referral tracking.
 - **Advanced:** device-region responses, selected server feature flags, settings backup/restore, diagnostics, and a plugin system.
 - **Notifications:** mod notification filters and streak scheduling.
 
-TikTok's native screens remain responsible for settings the mod does not replace. The Xeno settings page currently groups its controls under Feed, Comments, Advanced, and Appearance.
+TikTok's native screens remain responsible for settings the mod does not replace. Xeno settings group the available controls into Feed, Media, Chat, Navigation, Appearance, Advanced, Privacy, and About. Media includes download quality and avatar saving; Chat includes comment layout, direct message styling, and the optional offline comment archive; Privacy includes Ghost mode and copied-link cleaning; About explains Xeno's lightweight goal and credits its upstream projects.
 
 ## External services
 

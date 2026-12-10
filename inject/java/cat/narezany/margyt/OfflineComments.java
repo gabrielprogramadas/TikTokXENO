@@ -22,6 +22,23 @@ public final class OfflineComments {
  private static final ConcurrentHashMap<String,String> errors=new ConcurrentHashMap<String,String>();
  private static WeakReference<Object> active=new WeakReference<Object>(null);
  private static SharedPreferences prefs(){return Margy.context().getSharedPreferences(Margy.PREFS,0);}
+ static boolean isEnabled(){
+  if(Margy.context()==null)return false;
+  try{return prefs().getBoolean(ENABLED,false);}catch(Throwable ignored){return false;}
+ }
+ static void setEnabled(boolean on){
+  if(Margy.context()==null)return;
+  try{prefs().edit().putBoolean(ENABLED,on).apply();}catch(Throwable ignored){}
+ }
+ static int requestedCount(){
+  if(Margy.context()==null)return 10;
+  try{return Math.max(1,Math.min(OfflineCommentArchive.MAX_COUNT,prefs().getInt(COUNT,10)));}
+  catch(Throwable ignored){return 10;}
+ }
+ static void setRequestedCount(int count){
+  if(Margy.context()==null||count<1||count>OfflineCommentArchive.MAX_COUNT)return;
+  try{prefs().edit().putInt(COUNT,count).apply();}catch(Throwable ignored){}
+ }
  private static String account(){String uid=Account.liveId();return uid!=null&&uid.matches("[0-9]{1,24}")?uid:"local";}
  private static File archive(String account,String aid){return new File(new File(Margy.context().getFilesDir(),"margyt"),"offline-comments-"+account+"-"+aid+".zip");}
  public static void cached(Object post,String videoPath){
