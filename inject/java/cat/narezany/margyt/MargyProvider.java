@@ -29,15 +29,12 @@ public final class MargyProvider extends ContentProvider {
         Context context = getContext();
         if (context == null) return true;
         Margy.attach(context);
-        try { CrashReports.start(context); } catch(Throwable ignored) {}
-        if (!Version.LITE) SocialLibrary.start();
         Diary.note("start-up hook ran");
         try {
             Context application = context.getApplicationContext();
             if (application instanceof Application) {
                 ((Application) application).registerActivityLifecycleCallbacks(new SettingsRow());
                 Watch.start((Application) application);
-                Lag.watch();
                 Diary.note("watching for the settings screen");
             } else {
                 Diary.note("no application yet: " + application);
@@ -45,26 +42,6 @@ public final class MargyProvider extends ContentProvider {
         } catch (Throwable error) {
             // the mod failing to start is not a reason for the app not to
             Diary.note("hook failed: " + error);
-        }
-        try {
-            Badges.start(context);
-        } catch (Throwable error) {
-            Diary.note("badges failed to start: " + error);
-        }
-        try {
-            if (!Version.LITE) Streaks.start(context);
-        } catch (Throwable error) {
-            Diary.note("streaks failed to start: " + error);
-        }
-        try {
-            if (!Version.LITE) Updater.start(context);
-        } catch (Throwable error) {
-            Diary.note("updates failed to start: " + error);
-        }
-        try {
-            Plugins.startAll(context);
-        } catch (Throwable error) {
-            Diary.note("plugins failed to start: " + error);
         }
         return true;
     }

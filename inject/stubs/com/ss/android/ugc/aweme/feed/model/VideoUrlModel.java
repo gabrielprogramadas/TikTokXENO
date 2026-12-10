@@ -2,6 +2,6 @@ package com.ss.android.ugc.aweme.feed.model;
 
 import com.ss.android.ugc.aweme.base.model.UrlModel;
 
-/** The address a video is played from. Clean: the stamp is only on the download. */
+/** TikTok's URL model type returned by its playback-address getters. */
 public class VideoUrlModel extends UrlModel {
 }

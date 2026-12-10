@@ -36,7 +36,7 @@ final class DateOverlay {
         if(current!=tree.get() || observer==null){
             ViewTreeObserver old=tree.get();if(old!=null && old.isAlive() && observer!=null)old.removeOnPreDrawListener(observer);
             watched=new WeakReference<>(root);tree=new WeakReference<>(current);
-            observer=()->{long probe=Probe.start();update();Probe.stop(Probe.DATE_FRAME,probe);return true;};current.addOnPreDrawListener(observer);
+            observer=()->{update();return true;};current.addOnPreDrawListener(observer);
         }
         TextView found=find(cell), row=label.get();
         if(found!=row){if(row!=null)restore(row);label=new WeakReference<>(null);searched=0;}

@@ -135,6 +135,40 @@ class DexCacheTest(unittest.TestCase):
         dexcache.one(self.job())
         self.assertEqual(os.listdir(os.path.join(self.home.name, "work")), [])
 
+    def test_copy_keeps_the_cached_tree_unchanged(self):
+        source = os.path.join(self.home.name, "cached", "smali")
+        target = os.path.join(self.home.name, "work", "smali")
+        os.makedirs(source)
+        with open(os.path.join(source, "one.smali"), "w", encoding="utf-8") as handle:
+            handle.write("original")
+        dexcache._copy(source, target)
+        with open(os.path.join(target, "one.smali"), "w", encoding="utf-8") as handle:
+            handle.write("patched")
+        with open(os.path.join(source, "one.smali"), encoding="utf-8") as handle:
+            self.assertEqual("original", handle.read())
+        with open(os.path.join(target, "one.smali"), encoding="utf-8") as handle:
+            self.assertEqual("patched", handle.read())
+
+    def test_margyt_download_rules_only_change_relevant_dex_cache_keys(self):
+        with open(dexpatch.__file__, "rb") as handle:
+            rules = handle.read()
+        other = dexcache._rules_for_dex(b"unrelated dex", rules)
+        video = dexcache._rules_for_dex(
+            b"getDownloadAddr Lcom/ss/android/ugc/aweme/feed/model/Video;", rules)
+        photo = dexcache._rules_for_dex(
+            b"ownerWatermarkImage Lcom/ss/android/ugc/aweme/feed/model/PhotoModeImageUrlModel;", rules)
+        self.assertNotIn(b"CACHE-SCOPE-BEGIN margyt-download-port", other)
+        self.assertIn(b"CACHE-SCOPE-BEGIN margyt-download-port", video)
+        self.assertIn(b"CACHE-SCOPE-BEGIN margyt-download-port", photo)
+
+    def test_download_rule_reference_scanner_covers_video_photo_and_dialog(self):
+        self.assertTrue(dexcache._dex_references_download_hooks(
+            b"Lcom/ss/android/ugc/aweme/feed/model/Video; getDownloadAddr"))
+        self.assertTrue(dexcache._dex_references_download_hooks(
+            b"Lcom/ss/android/ugc/aweme/feed/model/PhotoModeImageUrlModel; ownerWatermarkImage"))
+        self.assertTrue(dexcache._dex_references_download_hooks(b"Landroid/app/Dialog; show"))
+        self.assertFalse(dexcache._dex_references_download_hooks(b"unrelated dex"))
+
     def test_how_many_at_once(self):
         self.assertEqual(dexcache.workers(1), 1)
         os.environ["MARGYT_WORKERS"] = "3"

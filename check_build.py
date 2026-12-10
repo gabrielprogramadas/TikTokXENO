@@ -46,7 +46,16 @@ def main(path: str) -> int:
     ok(manifest_module.has_activity(manifest, "cat.narezany.margyt.SettingsActivity"),
        "Xeno settings activity declared")
 
-    for component in ("StoreActivity", "PluginEditorActivity", "MargyProvider", "StreakAlarm"):
+    providers = {manifest.attr_string(node, "name"): node for node in manifest.elements("provider")}
+    startup = providers.get("cat.narezany.margyt.MargyProvider")
+    ok(startup is not None, "MargyProvider starts lifecycle hooks")
+    if startup is not None:
+        ok(manifest.attr_string(startup, "authorities") == package + ".margyt",
+           "startup provider authority is package-scoped")
+        exported = manifest.attr(startup, "exported")
+        ok(exported is not None and exported.data == 0, "startup provider is not exported")
+
+    for component in ("StoreActivity", "PluginEditorActivity", "StreakAlarm"):
         ok(strings_in(manifest_raw, component) == 0, "no %s in the manifest" % component)
 
     stars = {"res/margyt/night.png", "res/margyt/light.png"}
@@ -101,9 +110,8 @@ def main(path: str) -> int:
     ]
     hits = {needle: 0 for needle in needles}
     holders = {needle: [] for needle in needles}
-    removed_hits = {needle: 0 for needle in (
-        "Lcat/narezany/margyt/NavBar;", "Lcat/narezany/margyt/NavPlan;",
-        "nav_text_enabled", "nav_capsule")}
+    nav_hits = {needle: 0 for needle in (
+        "Lcat/narezany/margyt/NavBar;", "Lcat/narezany/margyt/NavPlan;", "nav_capsule")}
     for name in dexes:
         data = apk.read(name)
         for needle in needles:
@@ -111,13 +119,13 @@ def main(path: str) -> int:
             if seen:
                 hits[needle] += seen
                 holders[needle].append(name)
-        for needle in removed_hits:
-            removed_hits[needle] += strings_in(data, needle)
+        for needle in nav_hits:
+            nav_hits[needle] += strings_in(data, needle)
         del data
     for needle in needles:
         ok(hits[needle] > 0, "dex carries %s" % needle)
-    for needle, count in removed_hits.items():
-        ok(count == 0, "removed bottom bar code is absent: %s" % needle)
+    for needle, count in nav_hits.items():
+        ok(count > 0, "MargyT bottom bar implementation is present: %s" % needle)
 
     # A patched TikTok dex must now name the mod's Region class; the class did
     # not exist in the original dex at all. Same for the settings row.

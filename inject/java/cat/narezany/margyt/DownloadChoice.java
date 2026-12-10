@@ -3,13 +3,39 @@ import android.app.Dialog;import android.view.View;import android.view.ViewGroup
 /** One bounded pass when the native share sheet opens, without polling the feed. */
 public final class DownloadChoice {
  
- public static void show(Dialog dialog){dialog.show();if(dialog.getClass().getName().startsWith("cat.narezany.margyt.")||dialog.getWindow()==null)return;
-  Object post=VideoActions.downloadPost(dialog.getContext());if(post==null)return;guard(dialog,post);View root=dialog.getWindow().getDecorView();root.post(()->bind(root,dialog,post,0,new int[]{512}));for(int delay:new int[]{150,500})root.postDelayed(()->{if(dialog.isShowing())bind(root,dialog,post,0,new int[]{512});},delay);
+ public static void show(Dialog dialog){dialog.show();try{if(dialog.getWindow()!=null)dialog.getWindow().getDecorView().setTag(Themes.TIKTOK_WINDOW,Boolean.TRUE);}catch(Throwable ignored){}if(!VideoActions.windowOn()||dialog.getClass().getName().startsWith("cat.narezany.margyt.")||dialog.getWindow()==null)return;
+  dialog.getWindow().getDecorView().setTag(TAKEN,Boolean.TRUE);
+  Object found=VideoActions.downloadPost(dialog.getContext());if(found==null)found=SheetPost.of(dialog);if(found==null){HookStatus.missing("download window","post","sheet opened without a video");return;}HookStatus.bound("download window","sheet");final Object post=found;guard(dialog,post);View root=dialog.getWindow().getDecorView();root.post(()->bind(root,dialog,post,0,new int[]{512}));for(int delay:new int[]{150,500})root.postDelayed(()->{if(dialog.isShowing())bind(root,dialog,post,0,new int[]{512});},delay);
  }
- static boolean saveLabel(CharSequence value){if(value==null)return false;String text=value.toString().trim().toLowerCase(java.util.Locale.ROOT);return text.equals("скачать")||text.equals("download")||text.equals("завантажити")||text.equals("сохранить видео")||text.equals("save video")||text.equals("скачать видео")||text.equals("завантажити відео")||text.equals("зберегти відео")||text.equals("download video")||text.equals("скачать фото")||text.equals("сохранить фото")||text.equals("download photo")||text.equals("save photo")||text.equals("завантажити фото")||text.equals("зберегти фото");}
+ private static final int TAKEN=0x4D617274;
+ static void window(final View root){
+  if(root==null||!VideoActions.windowOn()||root.getTag(TAKEN)!=null)return;
+  root.setTag(TAKEN,Boolean.TRUE);
+  for(int delay:new int[]{0,150,500,1000})root.postDelayed(()->{
+   if(!root.isAttachedToWindow())return;
+   Object post=VideoActions.downloadPost(root.getContext());
+   if(post==null){HookStatus.missing("download window","menu post","menu opened without a video");return;}
+   bindMenu(root,root,post,0,new int[]{512});
+  },delay);
+ }
+ private static void bindMenu(View view,final View root,Object post,int depth,int[] budget){if(depth>20||budget[0]--<=0)return;
+  CharSequence label=view instanceof TextView?((TextView)view).getText():view.getContentDescription();
+  if(saveLabel(label)){View target=view;for(int i=0;i<4&&!target.hasOnClickListeners()&&target.getParent() instanceof View;i++)target=(View)target.getParent();
+   if(target.hasOnClickListeners()&&!offlineIn(root,0,new int[]{512})){final View button=target;HookStatus.bound("download window","menu button");
+    target.setOnClickListener(v->{close(root);VideoActions.chooseDownload(button.getContext(),post);});return;}
+  }
+  if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)bindMenu(group.getChildAt(i),root,post,depth+1,budget);}
+ }
+ private static void close(View root){
+  long now=android.os.SystemClock.uptimeMillis();
+  root.dispatchKeyEvent(new android.view.KeyEvent(now,now,android.view.KeyEvent.ACTION_DOWN,android.view.KeyEvent.KEYCODE_BACK,0));
+  root.dispatchKeyEvent(new android.view.KeyEvent(now,now,android.view.KeyEvent.ACTION_UP,android.view.KeyEvent.KEYCODE_BACK,0));
+ }
+ static boolean saveLabel(CharSequence value){if(value==null)return false;String text=value.toString().trim().toLowerCase(java.util.Locale.ROOT);return text.equals("скачать")||text.equals("download")||text.equals("baixar")||text.equals("salvar")||text.equals("завантажити")||text.equals("сохранить видео")||text.equals("save video")||text.equals("salvar vídeo")||text.equals("salvar video")||text.equals("baixar vídeo")||text.equals("baixar video")||text.equals("скачать видео")||text.equals("завантажити відео")||text.equals("зберегти відео")||text.equals("download video")||text.equals("скачать фото")||text.equals("сохранить фото")||text.equals("download photo")||text.equals("save photo")||text.equals("salvar foto")||text.equals("baixar foto")||text.equals("завантажити фото")||text.equals("зберегти фото");}
  private static void bind(View view,Dialog dialog,Object post,int depth,int[] budget){if(post==null||depth>20||budget[0]--<=0)return;
   CharSequence label=view instanceof TextView?((TextView)view).getText():view.getContentDescription();
   if(saveLabel(label)){View target=view;for(int i=0;i<4&&!target.hasOnClickListeners()&&target.getParent() instanceof View;i++)target=(View)target.getParent();
+   if(!offline(dialog))HookStatus.bound("download window","button");else HookStatus.missing("download window","button","sheet taken for the offline one");
    if(target.hasOnClickListeners()&&cell(target)&&!offline(dialog)){final View button=target;target.setOnClickListener(v->{dialog.dismiss();VideoActions.chooseDownload(button.getContext(),post);});return;}
   }
   if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)bind(group.getChildAt(i),dialog,post,depth+1,budget);}
@@ -26,7 +52,8 @@ public final class DownloadChoice {
   */
  static boolean cell(View target){
   View root=target.getRootView();int across=root==null?0:root.getWidth();
-  return across<=0||target.getWidth()<=0||target.getWidth()<across*0.45f;
+  int tall=root==null?0:root.getHeight();
+  return across<=0||target.getWidth()<=0||target.getWidth()<across*0.45f||tall>0&&target.getHeight()>0&&target.getHeight()<tall*0.12f;
  }
  private static final java.util.Map<Dialog,Boolean> offlineSheets=new java.util.WeakHashMap<>();
  /** Whether a dialog is the offline-videos sheet, decided once it has something in it. */
@@ -45,12 +72,13 @@ public final class DownloadChoice {
  private static boolean offlineIn(View view,int depth,int[] budget){
   if(view==null||depth>24||budget[0]--<=0)return false;
   if(view.getClass().getName().contains(".offlinemode."))return true;
-  if(view instanceof TextView&&offlineWords(((TextView)view).getText()))return true;
+  if(view instanceof TextView&&offlineWords(((TextView)view).getText())&&!(view.getWidth()>0&&cell(view)))return true;
   if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)if(offlineIn(group.getChildAt(i),depth+1,budget))return true;}
   return false;
  }
 
  private static final java.util.Map<android.view.Window,Boolean> guarded=new java.util.WeakHashMap<>();
+ private static final java.util.Map<android.view.Window,Object> posts=new java.util.WeakHashMap<>();
  /**
   * The tap itself is taken at the window, before TikTok's button can see it: a tap that ends on the
   * "save" button is turned into a CANCEL for the stock code (so its click never fires and nothing is
@@ -60,6 +88,8 @@ public final class DownloadChoice {
  private static void guard(final Dialog dialog,final Object post){
   final android.view.Window window=dialog.getWindow();if(window==null)return;
   final android.view.Window.Callback base=window.getCallback();if(base==null)return;
+  // a sheet can be shown again for the next video: the tap asks for the post it is showing now
+  synchronized(posts){posts.put(window,post);}
   synchronized(guarded){if(guarded.containsKey(window))return;guarded.put(window,Boolean.TRUE);}
   final float[] down=new float[2];final long[] when={0L};final android.graphics.Rect[] zone={null};
   final int slop=android.view.ViewConfiguration.get(dialog.getContext()).getScaledTouchSlop();
@@ -78,7 +108,8 @@ public final class DownloadChoice {
        if(hit){android.view.MotionEvent cancel=android.view.MotionEvent.obtain(e);cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
         try{method.invoke(base,cancel);}finally{cancel.recycle();}
         final android.content.Context context=dialog.getContext();
-        window.getDecorView().post(()->{try{dialog.dismiss();VideoActions.chooseDownload(context,post);}catch(Throwable error){Diary.note("download menu: "+error);}});
+        final Object now;synchronized(posts){Object latest=posts.get(window);now=latest!=null?latest:post;}
+        window.getDecorView().post(()->{try{dialog.dismiss();VideoActions.chooseDownload(context,now);}catch(Throwable error){Diary.note("download menu: "+error);}});
         take=true;
        }
       }

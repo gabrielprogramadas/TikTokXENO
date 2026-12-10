@@ -3,7 +3,6 @@ package cat.narezany.margyt;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
-import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -19,7 +18,7 @@ import android.widget.TextView;
 import java.util.Locale;
 
 /**
- * The MargyT row, at the top of TikTok's own settings screen.
+ * The Xeno settings row, at the top of TikTok's own settings screen.
  *
  * It is put there while the screen is drawn, not written into the code that
  * builds it. That code is Jetpack Compose: the whole screen, title and back
@@ -52,18 +51,12 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
 
     @Override
     public void onActivityResumed(Activity activity) {
-        long probe = Probe.start();
-        Plugins.onActivityResumed(activity);
-        Plugins.screen(activity);
         Screen.at(activity);
         Themes.watch(activity);
         PinkButtons.watch(activity);
         if (!Version.LITE) {
-            SocialLibrary.refresh(null);
-            Updater.resumed(activity);
             Tutorial.maybeShow(activity);
         }
-        Probe.stop(Probe.SHOWN, probe);
 
         String name = activity.getClass().getName();
 
@@ -142,7 +135,6 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
 
     @Override
     public void onActivityCreated(Activity activity, Bundle state) {
-        Plugins.onActivityCreated(activity);
     }
 
     @Override
@@ -150,7 +142,6 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
 
     @Override
     public void onActivityPaused(Activity activity) {
-        Plugins.onActivityPaused(activity);
         Tutorial.paused(activity);
         Screen.gone(activity);
     }
@@ -318,16 +309,16 @@ public final class SettingsRow implements Application.ActivityLifecycleCallbacks
         row.setBackground(background);
 
         ImageView glyph = new ImageView(activity);
-        Bitmap emblem = Launcher.preview(Launcher.DEFAULT);
-        if (emblem != null) glyph.setImageBitmap(emblem);
-        glyph.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(0xFF000000);
-        glyph.setBackground(circle);
-        glyph.setClipToOutline(true);
+        glyph.setImageDrawable(SettingsGlyph.make("flare", Accent.colour()));
+        glyph.setPadding(dp(activity, 6), dp(activity, 6), dp(activity, 6), dp(activity, 6));
+        GradientDrawable mark = new GradientDrawable();
+        mark.setShape(GradientDrawable.RECTANGLE);
+        mark.setCornerRadius(dp(activity, 9));
+        mark.setColor(skin.page);
+        mark.setStroke(dp(activity, 1), (skin.muted() & 0x00FFFFFF) | 0x55000000);
+        glyph.setBackground(mark);
         glyph.setContentDescription("Xeno");
-        row.addView(glyph, new LinearLayout.LayoutParams(dp(activity, 24), dp(activity, 24)));
+        row.addView(glyph, new LinearLayout.LayoutParams(dp(activity, 32), dp(activity, 32)));
 
         TextView title = new TextView(activity);
         title.setText(Text.ROW);

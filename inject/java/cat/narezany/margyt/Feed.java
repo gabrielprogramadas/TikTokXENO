@@ -189,9 +189,7 @@ public final class Feed {
      */
     public static List getItems(FeedItemList page) {
         if (page == null) return null;
-        long probe = Probe.start();
         List out = without(page.getItems());
-        Probe.stop(Probe.FEED, probe);
         return out;
     }
 
@@ -215,7 +213,7 @@ public final class Feed {
         // a hashtag somebody blocked is a reason to look at the page too
         boolean others=!Tags.all().isEmpty();
         if (!ads && !live && !photos && !stories && !suggestions && !authors && !others) {
-            return Plugins.feed(items);
+            return items;
         }
         try {
             int out=0,index=0;
@@ -230,12 +228,12 @@ public final class Feed {
                 } else if(kept!=null)kept.add(item);
                 index++;
             }
-            if(kept==null)return Plugins.feed(items);
+            if(kept==null)return items;
             synchronized(Feed.class) {
                 dropped+=out;long now=System.currentTimeMillis();
                 if(now-reportedAt>=1000L){reportedAt=now;Diary.note("feed: " + out + " left out, " + dropped + " so far");}
             }
-            return Plugins.feed(kept);
+            return kept;
         } catch (Throwable error) {
             Diary.note("feed: leaving the page alone, " + error);
             return items;

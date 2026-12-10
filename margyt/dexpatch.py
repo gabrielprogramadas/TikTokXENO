@@ -29,21 +29,16 @@ from typing import Dict, List, Optional, Tuple
 TELEPHONY = "Landroid/telephony/TelephonyManager;"
 REGION = "Lcat/narezany/margyt/Region;"
 ACCENT = "Lcat/narezany/margyt/Accent;"
-DOWNLOAD = "Lcat/narezany/margyt/Download;"
 FEED = "Lcat/narezany/margyt/Feed;"
 
 # TikTok's own models. Every name here is a real one, read out of the apk's
 # method and field tables rather than guessed, and each is answered by a static
 # of ours with the receiver moved into the first argument -- the same 35c
 # instruction, the same register count, the same return type.
-VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Video;"
-ACL = "Lcom/ss/android/ugc/aweme/feed/model/ACLCommonShare;"
 AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 USER = "Lcom/ss/android/ugc/aweme/profile/model/User;"
 PROFILE_USER = "Lcom/ss/android/ugc/profile/platform/base/data/UserProfileInfo;"
-VIDEO_CONTROL = "Lcom/ss/android/ugc/aweme/feed/model/VideoControl;"
 FEED_ITEM_LIST = "Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;"
-PHOTO_IMAGE = "Lcom/ss/android/ugc/aweme/feed/model/PhotoModeImageUrlModel;"
 ACCOUNT_SERVICE = "Lcom/ss/android/ugc/aweme/IAccountUserService;"
 ACCOUNT = "Lcat/narezany/margyt/Account;"
 COMMENTS = "Lcat/narezany/margyt/Comments;"
@@ -60,22 +55,15 @@ AVATAR_CLASS="Lcom/ss/android/ugc/aweme/feed/assem/avatar/FeedAvatarDefaultAssem
 PROFILE_CONTAINER="Lcom/ss/android/ugc/profile/platform/base/component/BaseContainerComponent;"
 MESSAGE_CLASSES=("Lcom/ss/android/ugc/aweme/im/sdk/chat/messagelist/skeleton/cell/IMSkeletonLayoutReusedUISlotAssem;","Lcom/ss/android/ugc/aweme/im/sdk/chat/messagelist/skeleton/cell/SkeletonLayoutReusedUISlotAssem;")
 PUSH_GUIDE="Lcom/ss/android/ugc/aweme/unifiedauth/push/UniAuthGuidePopupServiceImpl;"
-FRIENDS_RESPONSE="Lcom/ss/android/ugc/aweme/relation/model/FriendsListResponse;"
 COMMENT_IMAGE = "Lcom/ss/android/ugc/aweme/comment/model/CommentImageStruct;"
 COMMENT = "Lcom/ss/android/ugc/aweme/comment/model/Comment;"
 COMMENT_STICKER = "Lcom/ss/android/ugc/aweme/comment/model/CommentStickerStruct;"
-WATERMARK = "Lcat/narezany/margyt/Watermark;"
 FLAGS = "Lcat/narezany/margyt/Flags;"
 SOUND = "Lcat/narezany/margyt/Sound;"
-BADGE = "Lcat/narezany/margyt/Badge;"
+PROFILE_NAMES = "Lcat/narezany/margyt/ProfileNames;"
 AVATARS = "Lcat/narezany/margyt/Avatars;"
 STICKERS = "Lcat/narezany/margyt/Stickers;"
-STREAKS = "Lcat/narezany/margyt/Streaks;"
-STREAK_DATA = "Lcom/ss/android/ugc/aweme/im/streak/api/StreakData;"
-STREAK_SERVICE = "Lcom/ss/android/ugc/aweme/im/streak/api/IStreakService;"
-STICKER_ITEM = "Lcom/ss/android/ugc/aweme/im/common/model/StickerItem;"
 STICKER_IMAGE = "Lcom/ss/android/ugc/aweme/im/common/model/StickerImage;"
-STICKER_BASE = "Lcom/ss/android/ugc/aweme/im/common/model/StickerBase;"
 STICKER_CLICK = "Lcom/ss/android/ugc/aweme/im/messagelist/api/ability/MessageListStickerClickAbility;"
 STICKER_TEMPLATE = "Lcom/ss/android/ugc/aweme/im/message/template/card/StickerTemplate;"
 TEXT_VIEW = "Landroid/widget/TextView;"
@@ -87,7 +75,6 @@ TUX_TEXT = "Lcom/bytedance/tux/input/TuxTextView;"
 CHAR_SEQUENCE = "Ljava/lang/CharSequence;"
 SEEKBAR = "Lcat/narezany/margyt/Seekbar;"
 FONTS = "Lcat/narezany/margyt/Fonts;"
-RATE = "Lcat/narezany/margyt/Rate;"
 TYPEFACE = "Landroid/graphics/Typeface;"
 PAINT_CLASS = "Landroid/graphics/Paint;"
 MUSIC = "Lcom/ss/android/ugc/aweme/music/model/Music;"
@@ -216,9 +203,6 @@ ANCHORED_SOURCES: List[Tuple[str, str, str, str, str, str]] = [
     ("Lcom/ss/android/ugc/aweme/commentv2/commentlist/powercell/BaseCommentCell;",
      VIEW, "setOnLongClickListener", "(%s)V" % LONG_CLICK,
      "(%s%s)V" % (VIEW, LONG_CLICK), COMMENTS),
-    ("[tiktok_logo]", CANVAS, "drawBitmap",
-     "(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
-     "(%sLandroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V" % CANVAS, WATERMARK),
 ]
 
 # Most anchors are ordinary text literals.  A class descriptor is also an
@@ -253,8 +237,18 @@ SPEED_TOUCH_HOOK = """\
 """
 STRING = "Ljava/lang/String;"
 URL_MODEL = "Lcom/ss/android/ugc/aweme/base/model/UrlModel;"
-BOXED_BOOLEAN = "Ljava/lang/Boolean;"
 LIST = "Ljava/util/List;"
+
+# CACHE-SCOPE-BEGIN margyt-download-port
+VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Video;"
+ACL = "Lcom/ss/android/ugc/aweme/feed/model/ACLCommonShare;"
+VIDEO_CONTROL = "Lcom/ss/android/ugc/aweme/feed/model/VideoControl;"
+PHOTO_IMAGE = "Lcom/ss/android/ugc/aweme/feed/model/PhotoModeImageUrlModel;"
+BOXED_BOOLEAN = "Ljava/lang/Boolean;"
+DOWNLOAD = "Lcat/narezany/margyt/Download;"
+DOWNLOAD_CHOICE = "Lcat/narezany/margyt/DownloadChoice;"
+WATERMARK = "Lcat/narezany/margyt/Watermark;"
+# CACHE-SCOPE-END margyt-download-port
 
 # owner, method, its descriptor, ours, the class ours lives in
 SUBSCRIPTIONS = "Landroid/telephony/SubscriptionManager;"
@@ -269,16 +263,6 @@ MODEL_SOURCES: List[Tuple[str, str, str, str, str]] = [
     (TELEPHONY, "getPhoneType", "()I", "(%s)I" % TELEPHONY, REGION),
     (SUBSCRIPTIONS, "getActiveSubscriptionInfoCount", "()I",
      "(%s)I" % SUBSCRIPTIONS, REGION),
-    # the save button's address: stamped, and the clean one beside it
-    (VIDEO, "getDownloadAddr", "()%s" % URL_MODEL, "(%s)%s" % (VIDEO, URL_MODEL), DOWNLOAD),
-    # what the post says may be done with it, which TikTok reads before it
-    # offers a download at all
-    (ACL, "getCode", "()I", "(%s)I" % ACL, DOWNLOAD),
-    (ACL, "getShowType", "()I", "(%s)I" % ACL, DOWNLOAD),
-    (ACL, "getTranscode", "()I", "(%s)I" % ACL, DOWNLOAD),
-    # the ban on saving, on the post and on the account that made it
-    (AWEME, "isPreventDownload", "()Z", "(%s)Z" % AWEME, DOWNLOAD),
-    (USER, "isPreventDownload", "()Z", "(%s)Z" % USER, DOWNLOAD),
     # the page of the feed, before anything has looked at it
     (FEED_ITEM_LIST, "getItems", "()%s" % LIST, "(%s)%s" % (FEED_ITEM_LIST, LIST), FEED),
     # who is signed in. The mod does not ask -- there is no unobfuscated way to
@@ -299,22 +283,22 @@ MODEL_SOURCES: List[Tuple[str, str, str, str, str]] = [
      "(%s)%s" % (COMMENT_IMAGE, URL_MODEL), COMMENTS),
     (COMMENT_IMAGE, "getOriginUrl", "()%s" % URL_MODEL,
      "(%s)%s" % (COMMENT_IMAGE, URL_MODEL), COMMENTS),
-    # a name, and every place that writes one. The mark rides out on the name
-    # and becomes a picture on the way into the view that shows it
+    # a name, and every place that writes one. The profile-gradient mark rides
+    # out on the name and colours it on the way into the view that shows it
     (USER, "getNickname", "()Ljava/lang/String;",
-     "(%s)Ljava/lang/String;" % USER, BADGE),
+     "(%s)Ljava/lang/String;" % USER, PROFILE_NAMES),
     ("Lcom/ss/android/ugc/aweme/im/contacts/api/model/IMUser;", "getDisplayName", "()Ljava/lang/String;",
-     "(Ljava/lang/Object;)Ljava/lang/String;", BADGE),
+     "(Ljava/lang/Object;)Ljava/lang/String;", PROFILE_NAMES),
     ("Lcom/ss/android/ugc/aweme/im/common/model/BaseContact;", "getNickName", "()Ljava/lang/String;",
-     "(Ljava/lang/Object;)Ljava/lang/String;", BADGE),
+     "(Ljava/lang/Object;)Ljava/lang/String;", PROFILE_NAMES),
     ("Lcom/ss/android/ugc/aweme/im/contacts/api/model/IMContact;", "getDisplayName", "()Ljava/lang/String;",
-     "(Ljava/lang/Object;)Ljava/lang/String;", BADGE),
+     "(Ljava/lang/Object;)Ljava/lang/String;", PROFILE_NAMES),
     ("Lcom/ss/android/ugc/aweme/im/contacts/api/model/IMUser;", "getNickName", "()Ljava/lang/String;",
-     "(Ljava/lang/Object;)Ljava/lang/String;", BADGE),
+     "(Ljava/lang/Object;)Ljava/lang/String;", PROFILE_NAMES),
     # and the model a profile switches to once it has finished loading, which
     # is why a badge used to appear while the profile loaded and then go away
     (PROFILE_USER, "getNickname", "()Ljava/lang/String;",
-     "(%s)Ljava/lang/String;" % PROFILE_USER, BADGE),
+     "(%s)Ljava/lang/String;" % PROFILE_USER, PROFILE_NAMES),
 
     # the avatar, at the sizes the app actually asks for: the mod does not need
     # to know whose profile is open, only which picture was last wanted
@@ -335,41 +319,16 @@ MODEL_SOURCES: List[Tuple[str, str, str, str, str]] = [
     (PAINT_CLASS, "setTypeface", "(%s)%s" % (TYPEFACE, TYPEFACE),
      "(%s%s)%s" % (PAINT_CLASS, TYPEFACE, TYPEFACE), FONTS),
 
-    # the frame rate TikTok asks the system for, which is how a 120 Hz phone
-    # ends up running the feed at 60. A window can only prefer a rate, and an
-    # app that keeps asking for another one wins unless it asks through here.
-    ("Landroid/view/Surface;", "setFrameRate", "(FI)V",
-     "(Landroid/view/Surface;FI)V", RATE),
-    ("Landroid/view/Surface;", "setFrameRate", "(FII)V",
-     "(Landroid/view/Surface;FII)V", RATE),
-
     (TEXT_VIEW, "setText", "(%s)V" % CHAR_SEQUENCE,
-     "(%s%s)V" % (TEXT_VIEW, CHAR_SEQUENCE), BADGE),
+     "(%s%s)V" % (TEXT_VIEW, CHAR_SEQUENCE), PROFILE_NAMES),
     (TUX_TEXT, "setText", "(%s)V" % CHAR_SEQUENCE,
-     "(%s%s)V" % (TEXT_VIEW, CHAR_SEQUENCE), BADGE),
+     "(%s%s)V" % (TEXT_VIEW, CHAR_SEQUENCE), PROFILE_NAMES),
     (TUX_TEXT, "setText", "(%sLandroid/widget/TextView$BufferType;)V" % CHAR_SEQUENCE,
-     "(%s%sLandroid/widget/TextView$BufferType;)V" % (TEXT_VIEW, CHAR_SEQUENCE), BADGE),
+     "(%s%sLandroid/widget/TextView$BufferType;)V" % (TEXT_VIEW, CHAR_SEQUENCE), PROFILE_NAMES),
     (TEXT_VIEW, "setText", "(%sLandroid/widget/TextView$BufferType;)V" % CHAR_SEQUENCE,
-     "(%s%sLandroid/widget/TextView$BufferType;)V" % (TEXT_VIEW, CHAR_SEQUENCE), BADGE),
+     "(%s%sLandroid/widget/TextView$BufferType;)V" % (TEXT_VIEW, CHAR_SEQUENCE), PROFILE_NAMES),
 
 
-    # Which conversations have a streak going. `StreakData` holds the answer
-    # and every one of its fields is named plainly, but nothing in the app ever
-    # reads those fields, so there is nothing to listen to there. What the app
-    # does do, constantly, is ask its own streak service about a conversation --
-    # and `IStreakService` is a real name with real signatures. So the mod
-    # listens to the questions instead of the answers: every conversation the
-    # app asks about is one the mod can then ask about itself.
-    #
-    # The two method names are 47.2.41's, not the app's forever. They are the
-    # one version-shaped thing in the streak feature, they live here rather
-    # than in the Java, and the build counts what each of them matched. The
-    # eight that 46.9.42 called J, a0, h0, w, X, Y, l0 and O are gone from the
-    # interface and from here.
-    (STREAK_SERVICE, ("LJIJJLI", "streakOf"), "(%sZ)%s" % (STRING, STREAK_DATA),
-     "(%s%sZ)%s" % (STREAK_SERVICE, STRING, STREAK_DATA), STREAKS),
-    (STREAK_SERVICE, ("LJJJI", "showsStreak"), "(%sZ)Z" % STRING,
-     "(%s%sZ)Z" % (STREAK_SERVICE, STRING), STREAKS),
 
     # a sound pulled for copyright: the video stays and these four mute it
     (MUSIC, "available", "()Z", "(%s)Z" % MUSIC, SOUND),
@@ -395,27 +354,6 @@ ANCHORED_SOURCES.append(("LX/0HCj;", "Landroid/widget/ImageView;", "setImageDraw
     "(Landroid/graphics/drawable/Drawable;)V",
     "(Landroid/widget/ImageView;Landroid/graphics/drawable/Drawable;)V", "Lcat/narezany/margyt/Heart;"))
 CLASS_ANCHORED_SOURCES.add("LX/0HCj;")
-
-# The image loader's three drawables that cut a picture round: the one that
-# fills a path with a bitmap, the one that lays a colour over the corners, and
-# the one that is a colour and nothing else. Each adds a circle to a path --
-# once for the picture and once for its border -- and each of those is handed
-# to the mod, which adds the shape that was chosen.
-BRIGHTNESS = "Lcat/narezany/margyt/Brightness;"
-# TikTok asks a window for a brightness of its own -- the camera asks for all
-# of it -- and every such request is a call to change the window. They all go
-# by the mod, which takes the brightness off and passes the rest on.
-MODEL_SOURCES.append(("Landroid/view/Window;", "setAttributes",
-                      "(Landroid/view/WindowManager$LayoutParams;)V",
-                      "(Landroid/view/Window;Landroid/view/WindowManager$LayoutParams;)V", BRIGHTNESS))
-WINDOW_LABEL = "Window->setAttributes"
-
-# The player's own answer to "is HDR switched off", which TikTok keeps for an
-# accessibility setting. The class has a real name, so this holds from one
-# release to the next.
-PLAYER_CONFIG = "Lcom/ss/android/ugc/aweme/video/simplayer/PlayerConfigImpl;"
-HDR_LABEL = "native hdr switch"
-HDR_QUESTION = "%s->flat()Z" % BRIGHTNESS
 
 AVATAR_SHAPE = "Lcat/narezany/margyt/AvatarShape;"
 ROUND_DRAWABLES = ("LX/1Fnt;", "LX/0HEe;", "LX/0GvU;")
@@ -460,11 +398,6 @@ for anchor in DATE_CAPTIONS:
     CLASS_ANCHORED_SOURCES.add(anchor)
 
 # The same verified readers can be invoked through the concrete implementation.
-MODEL_SOURCES += [("Lcom/ss/android/ugc/aweme/im/streak/impl/StreakService;",name,original,replacement,target)
-    for owner,name,original,replacement,target in list(MODEL_SOURCES)
-    if owner==STREAK_SERVICE and isinstance(name,tuple) and name[0] in ("LJIJJLI","LJJJI")]
-MODEL_SOURCES.append(("Landroid/app/Dialog;","show","()V","(Landroid/app/Dialog;)V","Lcat/narezany/margyt/DownloadChoice;"))
-
 MODEL_SOURCES.append((VIEW,"setVisibility","(I)V","(Landroid/view/View;I)V",RAIL))
 
 # and which subscription the system calls the default, which is -1 when there
@@ -481,20 +414,90 @@ MODEL_STATICS += [
 FIELD_SOURCES: List[Tuple[str, str, str, str, str]] = [
     (FEED_ITEM_LIST, "items", LIST, "rawItems", FEED),
     ("Lcom/ss/android/ugc/aweme/search/pages/result/topsearch/core/model/SearchMixFeedList;", "mItems", LIST, "searchItems", FEED),
-    (VIDEO_CONTROL, "allowDownload", BOXED_BOOLEAN, "allowDownload", DOWNLOAD),
     # TikTok Lite reads a name off the account itself, with no getter between
-    (USER, "nickname", STRING, "nickname", BADGE),
+    (USER, "nickname", STRING, "nickname", PROFILE_NAMES),
     # a slideshow is not a video and never goes near getDownloadAddr: its
     # images carry the stamp themselves, with the clean one beside them
-    # every sticker the app touches, so the settings have something to offer as
-    # the one to send. `currentImage()` reads like the right place and is not:
-    # five call sites in the whole apk, none of them on the way to a screen.
-    # This field is read in a couple of hundred, which is what drawing one
-    # actually looks like.
-    (STICKER_ITEM, "stickerBase", STICKER_BASE, "stickerBase", STREAKS),
+]
+
+# CACHE-SCOPE-BEGIN margyt-download-port
+MODEL_SOURCES += [
+    # MargyT's native save path: replace the model's save address at its caller.
+    (VIDEO, "getDownloadAddr", "()%s" % URL_MODEL,
+     "(%s)%s" % (VIDEO, URL_MODEL), DOWNLOAD),
+    (ACL, "getCode", "()I", "(%s)I" % ACL, DOWNLOAD),
+    (ACL, "getShowType", "()I", "(%s)I" % ACL, DOWNLOAD),
+    (ACL, "getTranscode", "()I", "(%s)I" % ACL, DOWNLOAD),
+    (AWEME, "isPreventDownload", "()Z", "(%s)Z" % AWEME, DOWNLOAD),
+    (USER, "isPreventDownload", "()Z", "(%s)Z" % USER, DOWNLOAD),
+    ("Landroid/app/Dialog;", "show", "()V", "(Landroid/app/Dialog;)V", DOWNLOAD_CHOICE),
+]
+FIELD_SOURCES += [
+    (VIDEO_CONTROL, "allowDownload", BOXED_BOOLEAN, "allowDownload", DOWNLOAD),
     (PHOTO_IMAGE, "ownerWatermarkImage", URL_MODEL, "ownerWatermarkImage", DOWNLOAD),
     (PHOTO_IMAGE, "userWatermarkImage", URL_MODEL, "userWatermarkImage", DOWNLOAD),
 ]
+ANCHORED_SOURCES.append(("[tiktok_logo]", CANVAS, "drawBitmap",
+    "(Landroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V",
+    "(%sLandroid/graphics/Bitmap;FFLandroid/graphics/Paint;)V" % CANVAS, WATERMARK))
+
+
+def rewrite_download_port(root: str, dex: Optional[bytes] = None) -> Dict[str, int]:
+    """Apply only MargyT's download and watermark call-site rewrites."""
+    if "DOWNLOAD" not in globals():
+        return {}
+    if dex is not None:
+        references = (
+            (VIDEO, b"getDownloadAddr"),
+            (ACL, b"getCode"), (ACL, b"getShowType"), (ACL, b"getTranscode"),
+            (AWEME, b"isPreventDownload"), (USER, b"isPreventDownload"),
+            (VIDEO_CONTROL, b"allowDownload"),
+            (PHOTO_IMAGE, b"ownerWatermarkImage"),
+            (PHOTO_IMAGE, b"userWatermarkImage"),
+            ("Landroid/app/Dialog;", b"show"),
+            ("[tiktok_logo]", b"drawBitmap"),
+        )
+        if not any(owner.encode() in dex and method in dex
+                   for owner, method in references):
+            return {}
+
+    target_prefixes = (DOWNLOAD + "->", DOWNLOAD_CHOICE + "->")
+    model_prepared = [(label, pattern, target, _required(pattern))
+                      for label, pattern, target in model_rules()
+                      if any(prefix in target for prefix in target_prefixes)]
+    watermark_prepared = [rule for rule in anchored_rules()
+                          if rule[0] == "[tiktok_logo]" and WATERMARK + "->" in rule[3]]
+    counts: Dict[str, int] = {}
+    if not model_prepared and not watermark_prepared:
+        return counts
+
+    for dirpath, _dirs, files in os.walk(root):
+        for name in files:
+            if not name.endswith(".smali"):
+                continue
+            path = os.path.join(dirpath, name)
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            active_models = [rule for rule in model_prepared
+                             if not rule[3] or rule[3] in text]
+            active_watermarks = [rule for rule in watermark_prepared
+                                 if rule[0] in text]
+            if not active_models and not active_watermarks:
+                continue
+            before = text
+            for label, pattern, target, _needle in active_models:
+                text, hits = pattern.subn(target, text)
+                if hits:
+                    counts[label] = counts.get(label, 0) + hits
+            for _anchor, label, pattern, target in active_watermarks:
+                text, hits = pattern.subn(target, text)
+                if hits:
+                    counts[label] = counts.get(label, 0) + hits
+            if text != before:
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+    return counts
+# CACHE-SCOPE-END margyt-download-port
 
 # The pink TikTok is built around. Most of the places it is drawn hold it as a
 # plain constant in the bytecode, so each of those becomes a call into the mod
@@ -742,7 +745,6 @@ for _font_owner in (TEXT_VIEW,TUX_TEXT,"Landroid/widget/EditText;","Landroid/wid
 
 
 MODEL_SOURCES += [
-    (FRIENDS_RESPONSE,"getUserList","()Ljava/util/List;","(Ljava/lang/Object;)Ljava/util/List;","Lcat/narezany/margyt/PinnedFriends;"),
     ("Landroid/app/NotificationManager;","notify","(ILandroid/app/Notification;)V","(Landroid/app/NotificationManager;ILandroid/app/Notification;)V","Lcat/narezany/margyt/ModNotifications;"),
     ("Landroid/app/NotificationManager;","notify","(Ljava/lang/String;ILandroid/app/Notification;)V","(Landroid/app/NotificationManager;Ljava/lang/String;ILandroid/app/Notification;)V","Lcat/narezany/margyt/ModNotifications;"),
 ]
@@ -1332,44 +1334,6 @@ def rewrite_flag_reader(root: str, dex: Optional[bytes] = None) -> Dict[str, int
             if changed != text:
                 with open(path, "w", encoding="utf-8") as handle:
                     handle.write(changed)
-    return counts
-
-
-def rewrite_hdr_switch(root: str, dex: Optional[bytes] = None) -> Dict[str, int]:
-    """Have TikTok's player ask the mod whether HDR is switched off.
-
-    `isForceHdrOff` is what the player reads before it chooses which rendition
-    of a video to play: true, and the HDR ones are left out. It answers from a
-    setting of TikTok's own; it now asks the mod first and says yes when the
-    mod does, and goes on to its own answer otherwise.
-    """
-    counts: Dict[str, int] = {}
-    if dex is not None and not defines(dex, PLAYER_CONFIG):
-        return counts
-    path = os.path.join(root, *PLAYER_CONFIG[1:-1].split("/")) + ".smali"
-    if not os.path.exists(path):
-        return counts
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
-    match = re.search(r"(?ms)^\.method public isForceHdrOff\(\)Z\n    \.registers (\d+)\n(.*?)^\.end method", text)
-    if match is None:
-        return counts
-    counts[HDR_LABEL] = 1
-    if HDR_QUESTION in match.group(2):
-        return counts
-    if int(match.group(1)) < 2:
-        raise RuntimeError("TikTok's HDR switch has no register to spare")
-    rows = match.group(2).split("\n")
-    at = 0
-    for at, row in enumerate(rows):
-        word = row.strip()
-        if word and not word.startswith((".prologue", ".param", ".end param", ".annotation", ".end annotation")):
-            break
-    rows[at:at] = ["    invoke-static {}, %s\n\n    move-result v0\n\n    if-eqz v0, :margyt_hdr\n\n"
-                   "    const/4 v0, 0x1\n\n    return v0\n\n    :margyt_hdr\n" % HDR_QUESTION]
-    text = text[:match.start(2)] + "\n".join(rows) + text[match.end(2):]
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
     return counts
 
 
@@ -2039,7 +2003,7 @@ def interesting(dex: bytes, literals: Optional[Dict[str, str]] = None) -> bool:
     for class_name, _signature in FORCED_FALSE:
         if ("L%s;" % class_name).encode() in dex:
             return True
-    if (defines(dex, PLAYER_CONFIG) or defines(dex, SETTINGS_ROWS) or defines(dex, SETTINGS_GROUP)
+    if (defines(dex, SETTINGS_ROWS) or defines(dex, SETTINGS_GROUP)
             or defines(dex, STARTER)):
         return True
     if opens_the_menu(dex) or defines(dex, URL_DISPATCHER):
@@ -2185,7 +2149,6 @@ def rewrite_targets() -> List[str]:
     out.extend(["Lcat/narezany/margyt/Repost;->bind(Ljava/lang/Object;)V","Lcat/narezany/margyt/Repost;->anchor(Ljava/lang/Object;)V","Lcat/narezany/margyt/ProfileLayout;->bind(Ljava/lang/Object;Landroid/view/View;)V","Lcat/narezany/margyt/MessageTimes;->before(Ljava/lang/Object;)V","Lcat/narezany/margyt/MessageTimes;->bind(Ljava/lang/Object;Ljava/lang/Object;)V","Lcat/narezany/margyt/ModNotifications;->noPrompts()Z"])
     out.extend("%s->%s(Ljava/lang/String;)%s" % (FLAGS, method, boxed)
                for method, boxed, _unbox, _wide in FLAG_ANSWERS.values())
-    out.append(HDR_QUESTION)
     out.append(START_ROUTE)
     out.extend(["%s->title()Ljava/lang/String;" % SETTINGS_CELL,
                 "%s->again(Ljava/lang/Object;ZZI)Ljava/lang/Object;" % SETTINGS_CELL,
@@ -2540,11 +2503,9 @@ def rewrite_everything(root: str, literals: Optional[Dict[str, str]] = None,
     counts.update(rewrite_app_language(root, dex))
     counts.update(rewrite_starts(root, dex))
     # The flags the mod holds -- the profile banner among them -- are asked
-    # for through the experiment reader, and the player asks the mod whether
-    # HDR is left out.  Both were written but never wired in, so neither
-    # ever happened.
+    # for through the experiment reader.
     counts.update(rewrite_flag_reader(root, dex))
-    counts.update(rewrite_hdr_switch(root, dex))
+    counts.update(rewrite_download_port(root, dex))
     return counts
 
 

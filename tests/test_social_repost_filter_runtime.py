@@ -1,5 +1,5 @@
 import pathlib,shutil,subprocess,tempfile,unittest
-from test_archive_features_runtime import method
+from source_helpers import method
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class RepostFilterTest(unittest.TestCase):
  @unittest.skipUnless(shutil.which('javac') and shutil.which('java'),'JDK required')

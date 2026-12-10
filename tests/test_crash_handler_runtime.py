@@ -1,5 +1,5 @@
 import pathlib,subprocess,tempfile,shutil,unittest
-from test_archive_features_runtime import method
+from source_helpers import method
 class CrashHandlerTest(unittest.TestCase):
  @unittest.skipUnless(shutil.which('javac') and shutil.which('java'),'JDK required')
  def test_reporting_failure_never_suppresses_native_handler(self):

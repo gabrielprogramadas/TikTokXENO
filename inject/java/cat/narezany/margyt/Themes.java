@@ -39,6 +39,7 @@ public final class Themes {
     public static final String KEY_TEXT = "theme_text";
     public static final String KEY_BACKGROUND = "theme_background";
     public static final String KEY_STRENGTH = "theme_strength";
+    static final int TIKTOK_WINDOW = 0x4D617277;
 
     /** What the mod falls back to: TikTok's own dark, near enough. */
     private static final int TEXT = 0xFFFFFFFF;
@@ -427,13 +428,11 @@ public final class Themes {
         Settled now = settled;
         if (now == null) now = read();
         if (root == null) return;
-        long probe = Probe.start();
         try {
             seen = BUDGET - budget;
             walk(root, 0);
         } catch (Throwable ignored) {
         }
-        Probe.stop(Probe.THEME, probe);
     }
 
     private static final ArrayList<WeakReference<View>> watchedRoots =
@@ -457,7 +456,7 @@ public final class Themes {
                 // Appearance role repaint restores each drawable from its
                 // saved source; normalize those restored fills afterwards.
                 repaint(root);
-                Badge.rewrite(root);
+                ProfileNames.rewrite(root);
                 Accent.repaintTree(root);
                 root.invalidate();
             }
@@ -567,18 +566,8 @@ public final class Themes {
                 return;
             }
             other(drawable);
-            if (Probe.ON && view != null) unknown(drawable, view);
         } catch (Throwable ignored) {
         }
-    }
-
-    private static final java.util.Set<String> told = new java.util.HashSet<String>();
-
-    /** A test build writes down each kind of background this could do nothing with. */
-    private static void unknown(android.graphics.drawable.Drawable drawable, View view) {
-        String what = drawable.getClass().getName() + " on " + view.getClass().getName()
-                + " " + view.getWidth() + "x" + view.getHeight();
-        if (told.size() < 80 && told.add(what)) android.util.Log.e("MargyT", "background: " + what);
     }
 
     /**
@@ -595,17 +584,6 @@ public final class Themes {
     private static void fade(android.graphics.drawable.GradientDrawable shape, View view) {
         if (Build.VERSION.SDK_INT < 24) return;
         int[] stops = shape.getColors();
-        if (Probe.ON && view != null) {
-            String what = "fade " + view.getWidth() + "x" + view.getHeight() + " "
-                    + (stops == null ? "no stops" : java.util.Arrays.toString(stops));
-            if (told.size() < 80 && told.add(what)) {
-                StringBuilder owned = new StringBuilder();
-                if (stops != null) for (int stop : stops) {
-                    owned.append(Integer.toHexString(stop)).append(Nightly.owns(stop | 0xFF000000) ? "+ " : "- ");
-                }
-                android.util.Log.e("MargyT", "background: " + what + " | " + owned);
-            }
-        }
         if (stops == null || stops.length == 0) return;
         int[] moved = null;
         for (int i = 0; i < stops.length; i++) {
@@ -851,8 +829,9 @@ public final class Themes {
             }
             if (Boolean.TRUE.equals(root.getTag(WATCHING))) {
                 repaint(root);
-                Badge.rewrite(root);
+                ProfileNames.rewrite(root);
                 sweep(root);
+                DownloadChoice.window(root);
                 Dim.watch(activity);
                 return;
             }
@@ -893,9 +872,7 @@ public final class Themes {
                             // once every colour on screen is remembered,
                             // nothing else would notice the theme change
                             isDark();
-                            long probe = Probe.start();
                             int next=shape(root, 0);
-                            Probe.stop(Probe.DIM_PRINT, probe);
                             if(next==shape)return;shape=next;
                             updated = android.os.SystemClock.uptimeMillis();
                             // the whole screen, not the first part of it: what
@@ -903,18 +880,15 @@ public final class Themes {
                             // it costs less than the part used to
                             repaint(root);
                             Fonts.applyTree(root);
-                            probe = Probe.start();
                             DateOverlay.resume(root);
-                            Probe.stop(Probe.DATES, probe);
-                            probe = Probe.start();
-                            Badge.rewrite(root);
-                            Probe.stop(Probe.BADGES, probe);
+                            ProfileNames.rewrite(root);
                             sweep(root);
                         }
                     });
             repaint(root);
-            Badge.rewrite(root);
+            ProfileNames.rewrite(root);
             sweep(root);
+            DownloadChoice.window(root);
             Dim.watch(activity);
         } catch (Throwable error) {
             Diary.note("theme: " + error);

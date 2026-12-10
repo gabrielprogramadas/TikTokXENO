@@ -22,6 +22,9 @@ public final class Backup {
             Accent.KEY,"theme_plexus","theme_plexus_intensity",
             LikeColors.KEY,
             Margy.KEY_ENABLED, Margy.KEY_COUNTRY,
+            Download.KEY, Download.KEY_ALWAYS, VideoActions.WINDOW_KEY,
+            DownloadQuality.KEY,
+            NavBar.KEY, Md3.KEY_FEED, Md3.KEY_PROFILE, Md3.KEY_INBOX, Md3.KEY_ICONS,
             Themes.KEY_ON, Themes.KEY_MATERIAL, Themes.KEY_TEXT,
             Themes.KEY_BACKGROUND, Themes.KEY_STRENGTH,
             Themes.KEY_TEXT + "_dark", Themes.KEY_TEXT + "_light",
@@ -35,18 +38,15 @@ public final class Backup {
             "profile_badge_x", "profile_badge_y", "profile_badge_zoom",
             Feed.KEY, Feed.KEY_LIVE, Feed.KEY_PHOTOS,
             "rail_show_like","rail_show_comment","rail_show_fav","rail_show_share",
-            "streak_send_minute","repost_btn","repost_pos","profile_layout","friends_pinned","message_times","notify_messages","notify_promos","notify_other","notify_no_prompts",
-            "dl_quality","frame_quality","player_default_speed","player_seek_step","player_reverse_rate","feed_blocked_authors","feed_blocked_cards",Feed.KEY_STORIES,Feed.KEY_SUGGESTIONS,
+            "repost_btn","repost_pos","profile_layout","message_times","notify_messages","notify_promos","notify_other","notify_no_prompts",
+            "frame_quality","player_default_speed","player_seek_step","player_reverse_rate","feed_blocked_authors","feed_blocked_cards",Feed.KEY_STORIES,Feed.KEY_SUGGESTIONS,
             Sound.KEY, Seekbar.KEY, Dates.KEY,
             Dim.KEY_ON, Dim.KEY_HOW, 
-            Download.KEY, Download.KEY_ALWAYS, Avatars.KEY, Stickers.KEY,
+            Avatars.KEY, Stickers.KEY,
             Comments.KEY_COPY,
             Comments.KEY_NEW_UI,
             Flags.KEY_VOICE, Flags.KEY_BANNER, Flags.KEY_SPEED_LOCK,
             Flags.KEY_COMMENT_REPOST, Flags.KEY_SELF_REPOST, Flags.KEY_NEW_PROFILE, AvatarShape.KEY,
-            Screamer.KEY, Screamer.KEY_SOUND, DepGame.KEY_FLOAT,
-            Streaks.KEY_ON, Streaks.KEY_MODE, Streaks.KEY_TEXT,
-            Updater.KEY_REMIND
     };
 
     static String[] settingKeys(){return SAFE.clone();}
@@ -121,23 +121,17 @@ public final class Backup {
                 if(key.startsWith("rail_")||key.startsWith("notify_")||key.equals("repost_btn")||key.equals("message_times")||key.equals(Feed.KEY_STORIES)||key.equals(Feed.KEY_SUGGESTIONS)) {
                     if(!(value instanceof Boolean))return new Review(null,"invalid boolean: "+key);
                 }
-                if(key.equals("streak_send_minute")) {
-                    if(!(value instanceof Number))return new Review(null,"invalid schedule");
-                    double n=((Number)value).doubleValue();
-                    if(Double.isNaN(n)||Double.isInfinite(n)||n!=Math.rint(n)||n < -1||n > 1439)return new Review(null,"invalid schedule");
-                    clean.putInt(key,(int)n);continue;
-                }
                 if(key.equals("player_default_speed")||key.equals("player_reverse_rate")) {
                     if(!(value instanceof Number)||!PlayerTools.validSpeed(((Number)value).floatValue()))return new Review(null,"invalid speed: "+key);
                     clean.putFloat(key,((Number)value).floatValue());continue;
                 }
-                if(key.equals("dl_quality")||key.equals("frame_quality")||key.equals("player_seek_step")||key.equals("repost_pos")||key.equals("profile_layout")) {
+                if(key.equals("frame_quality")||key.equals("player_seek_step")||key.equals("repost_pos")||key.equals("profile_layout")) {
                     if(!(value instanceof Number))return new Review(null,"invalid number: "+key);
                     double n=((Number)value).doubleValue();if(Double.isNaN(n)||Double.isInfinite(n)||n!=Math.rint(n)||n<0||n>1080)return new Review(null,"invalid number: "+key);
                     clean.putInt(key,(int)n);continue;
                 }
-                if(key.equals("friends_pinned")||key.startsWith("feed_blocked_")) {
-                    if(!(value instanceof String)||((String)value).length()>(key.equals("friends_pinned")?4096:16384))return new Review(null,"invalid list: "+key);
+                if(key.startsWith("feed_blocked_")) {
+                    if(!(value instanceof String)||((String)value).length()>16384)return new Review(null,"invalid list: "+key);
                 }
                 if (value instanceof Boolean) clean.putBoolean(key, ((Boolean) value).booleanValue());
                 else if (value instanceof Integer) clean.putInt(key, ((Integer) value).intValue());
@@ -170,10 +164,12 @@ public final class Backup {
             }
             global.apply();appearance.apply();AppearanceColors.reload();
             FeedRail.reloadSettings();AvatarShape.reloadSettings();
-            FeedBlacklist.reload();PlayerTools.accountChanged();PinnedFriends.reload();ProfileLayout.reload();MessageTimes.reload();ModNotifications.reload();Repost.reload();
+            FeedBlacklist.reload();PlayerTools.accountChanged();ProfileLayout.reload();MessageTimes.reload();ModNotifications.reload();Repost.reload();
             Themes.forget();
             Fonts.reload();
             LikeColors.reload();
+            Md3.reloadSettings();
+            NavBar.reloadSettings();
             return true;
         } catch (Throwable error) {
             Diary.note("backup apply: " + error);
@@ -192,22 +188,22 @@ public final class Backup {
                 Themes.KEY_BACKGROUND + "_dark", Themes.KEY_BACKGROUND + "_light",
                 Fonts.KEY, Fonts.KEY_EMOJI,
                 Flags.KEY_NEW_PROFILE, AvatarShape.KEY,
-                "profile_layout"
+                "profile_layout", NavBar.KEY, Md3.KEY_FEED, Md3.KEY_PROFILE, Md3.KEY_INBOX, Md3.KEY_ICONS
         };
         else if (group == 2) keys = new String[] {
                 Sound.KEY, Seekbar.KEY, Dates.KEY, Dim.KEY_ON, Dim.KEY_HOW,
-                "message_times","friends_pinned","dl_quality","frame_quality","player_default_speed","player_seek_step","player_reverse_rate",
-                Download.KEY, Download.KEY_ALWAYS, Avatars.KEY,
-                Stickers.KEY, Comments.KEY_COPY, Streaks.KEY_ON, Streaks.KEY_MODE, Streaks.KEY_TEXT
+                "message_times","frame_quality","player_default_speed","player_seek_step","player_reverse_rate",
+                Avatars.KEY,
+                Stickers.KEY, Comments.KEY_COPY
         };
         else if (group == 3) keys = new String[] {
                 Feed.KEY, Feed.KEY_LIVE, Feed.KEY_PHOTOS, Flags.KEY_VOICE, Flags.KEY_BANNER,
                 Flags.KEY_SPEED_LOCK, Flags.KEY_COMMENT_REPOST,
                 Flags.KEY_SELF_REPOST,
                 "rail_show_like","rail_show_comment","rail_show_fav","rail_show_share",
-            "streak_send_minute","repost_btn","repost_pos","notify_messages","notify_promos","notify_other","notify_no_prompts",
+            "repost_btn","repost_pos","notify_messages","notify_promos","notify_other","notify_no_prompts",
                 "feed_blocked_authors","feed_blocked_cards",Feed.KEY_STORIES,Feed.KEY_SUGGESTIONS,
-                Margy.KEY_ENABLED, Margy.KEY_COUNTRY, Updater.KEY_REMIND
+                Margy.KEY_ENABLED, Margy.KEY_COUNTRY
         };
         else keys = SAFE;
         SharedPreferences.Editor edit = context.getSharedPreferences(
@@ -217,10 +213,12 @@ public final class Backup {
         appearance.apply();AppearanceColors.reload();
         edit.apply();
         FeedRail.reloadSettings();AvatarShape.reloadSettings();
-        FeedBlacklist.reload();PlayerTools.accountChanged();PinnedFriends.reload();ProfileLayout.reload();MessageTimes.reload();ModNotifications.reload();Repost.reload();
+        FeedBlacklist.reload();PlayerTools.accountChanged();ProfileLayout.reload();MessageTimes.reload();ModNotifications.reload();Repost.reload();
         Themes.forget();
         Fonts.reload();
         LikeColors.reload();
+        Md3.reloadSettings();
+        NavBar.reloadSettings();
     }
 
     private static byte[] readSmall(java.io.InputStream in) throws java.io.IOException {

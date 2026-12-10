@@ -65,7 +65,6 @@ final class Sliced {
         @Override
         public void run() {
             long until = SystemClock.uptimeMillis() + STRETCH;
-            long probe = Probe.start();
             int since = 0;
             try {
                 while (!ahead.isEmpty()) {
@@ -95,7 +94,6 @@ final class Sliced {
                 ahead.clear();
                 depths.clear();
             }
-            Probe.stop(Probe.SLICE, probe);
             if (!ahead.isEmpty() && root.isAttachedToWindow()) {
                 root.postOnAnimation(this);
                 return;

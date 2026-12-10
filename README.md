@@ -57,3 +57,5 @@ Releases contain source code only. Automatic in-app update checks are disabled w
 ## License and attribution
 
 This fork retains the license and additional terms in [LICENSE](LICENSE) and [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md). Keep the original project credits when redistributing or modifying the source. TikTok's application and assets are not included in this repository.
+
+The download pipeline, quality picker, media saver, photo watermark hooks, and native save-sheet integration are adapted from MargyT 2.5.1 and remain under GPL-3.0. The Xeno integration preserves the upstream approach and adds Portuguese labels for the native save sheet.

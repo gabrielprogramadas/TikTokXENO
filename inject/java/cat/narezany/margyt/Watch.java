@@ -5,9 +5,8 @@ import android.app.Application;
 import android.os.Bundle;
 
 /**
- * One callback for everything that needs to know a screen came up: the frame
- * rate, the HDR headroom, the test mark. Three registrations would be three
- * times the work on every screen change, and this app changes screens often.
+ * A single lifecycle callback tracks the active screen and applies optional
+ * screen-level customizations.
  */
 public final class Watch implements Application.ActivityLifecycleCallbacks {
 
@@ -33,25 +32,15 @@ public final class Watch implements Application.ActivityLifecycleCallbacks {
     public void onActivityResumed(Activity activity) {
         here = new java.lang.ref.WeakReference<Activity>(activity);
         try {
-            Rate.apply(activity);
-        } catch (Throwable ignored) {
-        }
-        try {
-            Brightness.apply(activity);
-        } catch (Throwable ignored) {
-        }
-        try {
             Tester.mark(activity);
         } catch (Throwable ignored) {
         }
-        Lag.frames(activity);
         // what follows dresses TikTok's own screens, and Lite's are not those
         if (!Version.LITE) {
-            TabBadges.attach(activity);
+            // TabBadges.attach(activity); // disabled by Xeno preference review
+            NavBar.attach(activity);
             Md3.attach(activity);
-            DepFloat.attach(activity);
         }
-        Screamer.attach(activity);
     }
 
     @Override

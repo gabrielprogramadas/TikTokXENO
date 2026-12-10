@@ -43,16 +43,9 @@ final class Text {
     static final String BLOCK_SUGGESTION=pick("Скрыть такие предложения","Приховати такі пропозиції","Hide this suggestion type");
     static final String VIDEO_ACTIONS=pick("Действия видео","Дії відео","Video actions");
     static final String VIDEO_NOT_READY=pick("Откройте видео в ленте","Відкрийте відео у стрічці","Open a feed video first");
-    static final String SAVE_VIDEO=pick("Скачать видео","Завантажити відео","Download video");
-    static final String SAVE_AUDIO=pick("Скачать аудио","Завантажити аудіо","Download audio");
-    static final String SAVE_IMAGE=pick("Скачать фото","Завантажити фото","Download photo");
     static final String SAVE_FRAME=pick("Сохранить кадр","Зберегти кадр","Save current frame");
     static final String FRAME_NOT_AVAILABLE=pick("Не удалось получить кадр: поверхность недоступна","Не вдалося отримати кадр: поверхня недоступна","Cannot capture this player surface");
-    static final String MEDIA_NOT_ALLOWED=pick("Автор ограничил скачивание","Автор обмежив завантаження","The author restricted downloads");
-    static final String AUDIO_NOT_AVAILABLE=pick("В этом видео нет отдельной аудиодорожки","У цьому відео немає окремої аудіодоріжки","No separate audio track is available");
-    static final String PHOTO_NOT_AVAILABLE=pick("Фото недоступно для скачивания","Фото недоступне для завантаження","Photo is unavailable");
     static final String MEDIA_FAILED=pick("Не удалось сохранить файл. Подробности в диагностике","Не вдалося зберегти файл. Подробиці в діагностиці","Could not save the file. See diagnostics");
-    static final String DOWNLOADING=pick("Загрузка","Завантаження","Downloading");
     static final String PLAYER_SPEED=pick("Скорость удержания","Швидкість утримання","Hold speed");
     static final String CUSTOM_SPEED=pick("Своё значение","Власне значення","Custom value");
     static final String SPEED_RANGE=pick("Допустимая скорость: 0.5–3×","Допустима швидкість: 0.5–3×","Speed must be between 0.5 and 3×");
@@ -67,10 +60,30 @@ final class Text {
     static final String HIDE_STORIES=pick("Скрывать истории","Приховувати історії","Hide stories");
     static final String HIDE_SUGGESTIONS=pick("Скрывать карточки рекомендаций","Приховувати картки рекомендацій","Hide recommendation cards");
     static final String DL_QUALITY=pick("Качество загрузки","Якість завантаження","Download quality");
+    static final String DOWNLOAD_NO_WATERMARK=pick("Скачать без водяного знака","Завантажити без водяного знака","Download without watermark");
     static final String DL_NATIVE=pick("Штатное","Стандартна","Original");
     static final String DL_MAX=pick("Максимальное доступное","Максимальна доступна","Highest available");
     static final String DL_LOW=pick("Минимальное доступное","Мінімальна доступна","Lowest available");
     static final String DL_AUDIO=pick("Только звук","Лише звук","Audio only");
+    static final String DOWNLOAD_WINDOW=pick("Своё окно скачивания","Власне вікно завантаження","Use the mod download menu");
+    static final String DOWNLOAD_ALWAYS=pick("Сохранять можно всё","Зберігати можна все","Allow downloads when TikTok hides the option");
+    static final String DOWNLOAD_WINDOW_NOTE=pick("С выбором качества. Если выключить, TikTok скачивает сам.","З вибором якості. Якщо вимкнути, TikTok завантажує сам.","Choose quality here, or let TikTok handle the download.");
+    static final String SAVE_IMAGE=pick("Скачать фото","Завантажити фото","Download photo");
+    static final String ACT_DOWNLOAD=pick("Скачать","Завантажити","Download");
+    static final String ACT_DOWNLOAD_HINT=pick("Видео, фото или только звук","Відео, фото або лише звук","Video, photo or audio only");
+    static final String SAVE_VIDEO=pick("Скачать видео","Завантажити відео","Download video");
+    static final String SAVE_AUDIO=pick("Скачать аудио","Завантажити аудіо","Download audio");
+    static final String AUDIO_NOT_AVAILABLE=pick("В этом видео нет отдельной аудиодорожки","У цьому відео немає окремої аудіодоріжки","No separate audio track is available");
+    static final String PHOTO_NOT_AVAILABLE=pick("Фото недоступно для скачивания","Фото недоступне для завантаження","Photo is unavailable");
+    static final String DOWNLOADING=pick("Загрузка","Завантаження","Downloading");
+    static final String SHEET_PICK_QUALITY=pick("Выберите качество","Оберіть якість","Choose quality");
+    static final String SHEET_BEST=pick("Лучшее качество","Найкраща якість","Best quality");
+    static final String SHEET_WORST=pick("Худшее качество","Найгірша якість","Lowest quality");
+    static final String SHEET_POST_TITLE=pick("Скачать публикацию","Завантажити публікацію","Download post");
+    static String allPhotos(int count) { return pick("Скачать все фото ("+count+")","Завантажити всі фото ("+count+")","Download all photos ("+count+")"); }
+    static String pickedPhotos(int count) { return pick("Скачать выбранные ("+count+")","Завантажити вибрані ("+count+")","Download selected ("+count+")"); }
+    static String photosCount(int count) { return pick("Фото: "+count,"Фото: "+count,"Photos: "+count); }
+    static String photosSaved(int saved,int total) { return pick("Сохранено "+saved+" из "+total+" фото","Збережено "+saved+" із "+total+" фото","Saved "+saved+" of "+total+" photos"); }
     static final String FRAME_QUALITY=pick("Размер кадра","Розмір кадру","Frame size");
     static final String VIDEO_ACTIONS_HINT=pick("Удерживайте «Отправить» на видео, чтобы открыть действия MargyT.","Утримуйте «Надіслати» на відео, щоб відкрити дії MargyT.","Hold Share on a video to open MargyT actions.");
     static final String APPLY=pick("Применить","Застосувати","Apply");
@@ -89,6 +102,8 @@ final class Text {
     static final String HIDDEN_NEXT_PAGE=pick("Изменения применятся при следующей загрузке ленты.","Зміни застосуються під час наступного завантаження стрічки.","Changes apply when the feed next loads.");
 
     static final String ROW = "Xeno settings";
+    static final String XENO_SUBTITLE = pick("Свои настройки TikTok", "Власні налаштування TikTok", "Personalize your TikTok");
+    static final String AVATAR_BUTTON = pick("Кнопка сохранения аватара", "Кнопка збереження аватара", "Save avatar button");
     static final String UPDATE_UNAVAILABLE = pick(
             "Источник обновлений MargyT ещё не настроен",
             "Джерело оновлень MargyT ще не налаштовано",
@@ -1087,17 +1102,6 @@ final class Text {
                 count + " settings will change. Account, tokens, history and cache are untouched.");
     }
 
-    static final String NO_WATERMARK = pick(
-            "Без водяного знака", "Без водяного знака", "Without the watermark");
-
-    static final String DL_NO_WATERMARK = pick(
-            "Скачивать без водяного знака",
-            "Завантажувати без водяного знака",
-            "Download without watermark");
-
-    static final String DOWNLOAD_ALWAYS = pick(
-            "Сохранять можно всё", "Зберігати можна все", "Save anything");
-
     static final String FEED = pick("Лента", "Стрічка", "Feed");
 
     static final String HIDE_ADS = pick(
@@ -1399,70 +1403,19 @@ final class Text {
     static final String PROFILE_FINE = pick("Тонкая настройка", "Тонке налаштування", "Fine tuning");
 
     // Redesigned sheets: second lines under the menu rows.
-    static final String SHEET_DL_HINT = pick("Чем выше качество, тем больше файл", "Чим вища якість, тим більший файл", "Higher quality means a bigger file");
-    static final String ACT_DOWNLOAD_HINT = pick("Видео, фото или только звук", "Відео, фото або лише звук", "Video, photo or audio only");
     static final String ACT_PLAYBACK_HINT = pick("Скорость и перемотка", "Швидкість і перемотування", "Speed and seeking");
     static final String ACT_FRAME_HINT = pick("Текущий момент как фото", "Поточний момент як фото", "The current moment as a photo");
     static final String ACT_HIDE = pick("Скрыть из ленты", "Приховати зі стрічки", "Hide from feed");
     static final String ACT_HIDE_HINT = pick("Автор или подборка", "Автор або добірка", "Author or suggestion");
     static final String ACT_PLAYBACK = pick("Воспроизведение", "Відтворення", "Playback");
-    static final String ACT_DOWNLOAD = pick("Скачать", "Завантажити", "Download");
-    static final String SHEET_PICK_QUALITY = pick("Выберите качество", "Оберіть якість", "Choose quality");
-    static final String SHEET_BEST = pick("Лучшее качество", "Найкраща якість", "Best quality");
-    static final String SHEET_WORST = pick("Худшее качество", "Найгірша якість", "Lowest quality");
-    static final String SHEET_PHOTOS = pick("Фото", "Фото", "Photos");
-    static final String SHEET_POST_TITLE = pick("Скачать публикацию", "Завантажити публікацію", "Download post");
-    static String allPhotos(int count) {
-        return pick("Скачать все фото (" + count + ")", "Завантажити всі фото (" + count + ")", "Download all photos (" + count + ")");
-    }
-    static String photosSaved(int saved, int total) {
-        return pick("Сохранено " + saved + " из " + total + " фото", "Збережено " + saved + " із " + total + " фото", "Saved " + saved + " of " + total + " photos");
-    }
-    static final String SHEET_AUDIO = pick("Скачать аудио", "Завантажити аудіо", "Download audio");
-    static final String SHEET_ONE_SIZE = pick("Для этого видео TikTok отдаёт только одно качество", "Для цього відео TikTok віддає лише одну якість", "TikTok offers only one quality for this video");
 
-    // First-run question about crash reports.
-    static final String CONSENT_TITLE = pick("Помочь исправлять сбои?", "Допомогти виправляти збої?", "Help fix crashes?");
-    static final String CONSENT_BODY = pick(
-            "Если MargyT вылетит, он отправит разработчику технический след сбоя: версию мода и Android, список вызовов. Без сообщений, аккаунта и личных данных.",
-            "Якщо MargyT вилетить, він надішле розробнику технічний слід збою: версію мода й Android, список викликів. Без повідомлень, акаунта й особистих даних.",
-            "If MargyT crashes, it sends the developer a technical trace: the mod and Android versions and the call list. No messages, account or personal data.");
-    static final String CONSENT_NOTE = pick(
-            "Выбор можно изменить в настройках мода: «Диагностика» → «Отчёты о сбоях».",
-            "Вибір можна змінити в налаштуваннях мода: «Діагностика» → «Звіти про збої».",
-            "You can change this later in the mod settings: Diagnostics → Crash reports.");
-    static final String CONSENT_WAIT = pick("Ответить можно через %d с", "Відповісти можна за %d с", "You can answer in %d s");
-    static final String CONSENT_YES = pick("Да, отправлять", "Так, надсилати", "Yes, send them");
-    static final String CONSENT_NO = pick("Нет", "Ні", "No");
-
-    // The walkthrough.
-    static final String TUTORIAL_NEXT = pick("Далее", "Далі", "Next");
-    static final String TUTORIAL_BACK = pick("Назад", "Назад", "Back");
+    // One-screen guide to where Xeno settings are opened.
     static final String TUTORIAL_DONE = pick("Готово", "Готово", "Done");
-    static final String TUTORIAL_SKIP = pick("Пропустить", "Пропустити", "Skip");
-    static final String[] TUTORIAL_TITLES = {
-            pick("Добро пожаловать в MargyT", "Ласкаво просимо в MargyT", "Welcome to MargyT"),
-            pick("Своя палитра", "Своя палітра", "Your own palette"),
-            pick("Защита экрана", "Захист екрана", "Screen protection"),
-            pick("Значки и градиент", "Значки й градієнт", "Badges and a gradient"),
-            pick("Всё под рукой", "Все під рукою", "Everything at hand")};
-    static final String[] TUTORIAL_WORDS = {
-            pick("Все функции мода собраны в одном месте: профиль → меню → настройки TikTok → MargyT.",
-                    "Усі функції мода зібрано в одному місці: профіль → меню → налаштування TikTok → MargyT.",
-                    "Every feature of the mod lives in one place: profile → menu → TikTok settings → MargyT."),
-            pick("Откройте «Внешний вид» → «Акцент». Круг — доступный цвет, квадрат — выбранный.",
-                    "Відкрийте «Зовнішній вигляд» → «Акцент». Коло — доступний колір, квадрат — вибраний.",
-                    "Open Appearance → Accent. A circle is an available colour, a square is the chosen one."),
-            pick("Кнопка с глазом в ленте делает кнопки прозрачными. Закрытый глаз — защита включена. Видео и фото не меняются, а сердце двойного тапа остаётся ярким.",
-                    "Кнопка з оком у стрічці робить кнопки прозорими. Заплющене око — захист увімкнено. Відео та фото не змінюються, а серце подвійного дотику лишається яскравим.",
-                    "The eye button in the feed makes the buttons transparent. A closed eye means protection is on. Videos and photos stay as they are, and the double-tap heart stays bright."),
-            pick("В разделе «Профиль» лежат значки и градиент на ник. Чтобы менять их, аккаунт подтверждается один раз: код на минуту ставится в описание профиля.",
-                    "У розділі «Профіль» лежать значки й градієнт на нік. Щоб змінювати їх, акаунт підтверджується один раз: код на хвилину ставиться в опис профілю.",
-                    "Badges and the gradient on your name live under Profile. Changing them takes proving the account once: a code sits in your bio for a minute."),
-            pick("Прозрачность меняется сразу. Если другой настройке нужен перезапуск, снизу появится кнопка. Отчёты о сбоях включаются в «Диагностике». Это обучение можно открыть снова в MargyT.",
-                    "Прозорість змінюється одразу. Якщо іншому налаштуванню потрібен перезапуск, знизу з’явиться кнопка. Звіти про збої вмикаються в «Діагностиці». Це навчання можна відкрити знову в MargyT.",
-                    "Transparency changes at once. When another setting needs a restart, a button appears at the bottom. Crash reports are switched in Diagnostics. You can reopen this tour in MargyT.")};
-
+    static final String TUTORIAL_TITLE = pick("Настройки Xeno", "Налаштування Xeno", "Xeno settings");
+    static final String TUTORIAL_BODY = pick(
+            "Откройте профиль, нажмите ☰, затем «Настройки и конфиденциальность» → «Xeno settings».",
+            "Відкрийте профіль, натисніть ☰, потім «Налаштування та конфіденційність» → «Xeno settings».",
+            "Open Profile, tap ☰, then Settings and privacy → Xeno settings.");
     /** 0 for Russian, 1 for Ukrainian, 2 for everything else: for {@link Local}. */
     static int language3() {
         return RU ? 0 : UK ? 1 : 2;

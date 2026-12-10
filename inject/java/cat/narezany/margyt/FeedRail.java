@@ -60,11 +60,9 @@ public final class FeedRail {
         // business. Those go straight on: two tags asked for, where there used
         // to be two locks taken and two tables searched for each.
         if(view.getTag(KNOWN)==null&&view.getTag(Repost.TAG)==null){view.setVisibility(visibility);return;}
-        long probe=Probe.start();
         boolean taken=Repost.visibility(view,visibility);
         State state=null;
         if(!taken)synchronized(slots){state=slots.get(view);if(state!=null)state.wanted=visibility;}
-        Probe.stop(Probe.RAIL,probe);
         if(taken)return;
         view.setVisibility(state!=null&&state.kind==2&&Repost.replacing(view)?View.INVISIBLE:state!=null&&!shown(state.kind)?View.GONE:visibility);
     }

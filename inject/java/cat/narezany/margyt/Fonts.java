@@ -408,7 +408,7 @@ public final class Fonts {
     public static void applyTree(android.view.View root) {
         // no font chosen and none to give back: nothing on the screen to visit
         if(chosenFace()==null && ownedFonts.isEmpty())return;
-        long probe=Probe.start();applyTree(root,0,new int[]{4000});Probe.stop(Probe.FONTS,probe);
+        applyTree(root,0,new int[]{4000});
     }
 
     /** Whether this kind of view draws pictures with its letters, and must keep its own font. */

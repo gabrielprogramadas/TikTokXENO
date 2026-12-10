@@ -32,10 +32,8 @@ final class PinkButtons {
     long now=android.os.SystemClock.uptimeMillis();
     if(now-last[0]>=350L){
      last[0]=now;moved[0]=false;
-     long probe=Probe.start();
      try{int accent=Accent.colour();if(accent!=Accent.TIKTOK)sweep(decor,accent,new int[]{1500});}
      catch(Throwable error){Diary.note("pink buttons: "+error);}
-     Probe.stop(Probe.PINK,probe);
     }
     return true;
    });

@@ -115,7 +115,7 @@ public final class Mine {
             @Override
             public void run() {
                 try {
-                    String said = Net.post(Badges.SERVER + "/claim",
+                    String said = Net.post(ProfileStyles.SERVER + "/claim",
                             new JSONObject().put("uid", uid).toString());
                     if (said == null) return;
                     JSONObject answer = new JSONObject(said);
@@ -172,7 +172,7 @@ public final class Mine {
                         places.put(one.id);
                         if (!one.shown) hidden.put(one.id);
                     }
-                    Net.Said said = Net.talk(Badges.SERVER + "/profile",
+                    Net.Said said = Net.talk(ProfileStyles.SERVER + "/profile",
                             new JSONObject().put("uid", uid).put("token", token)
                                     .put("order", places).put("hidden", hidden)
                                     .toString());
@@ -226,7 +226,7 @@ public final class Mine {
                 boolean ok = false;
                 String trouble = "";
                 try {
-                    Net.Said said = Net.talk(Badges.SERVER + "/old",
+                    Net.Said said = Net.talk(ProfileStyles.SERVER + "/old",
                             new JSONObject().put("uid", uid).put("token", token)
                                     .toString());
                     if (said.ok()) {

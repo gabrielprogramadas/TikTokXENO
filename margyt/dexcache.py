@@ -71,6 +71,66 @@ def _sha(*parts: bytes) -> str:
     return digest.hexdigest()
 
 
+def _rules_for_dex(dex: bytes, rules: bytes, has_download_hook: Optional[bool] = None) -> bytes:
+    """Include the MargyT download-port rules only in DEXes they can affect."""
+    begin = b"CACHE-SCOPE-BEGIN margyt-download-port"
+    end = b"CACHE-SCOPE-END margyt-download-port"
+    baseline = rules
+    scoped = []
+    while True:
+        marker = baseline.find(begin)
+        if marker < 0:
+            break
+        end_at = baseline.find(end, marker + len(begin))
+        if end_at < 0:
+            raise RuntimeError("incomplete scoped DEX rule block")
+        stop = baseline.find(b"\n", end_at)
+        stop = len(baseline) if stop < 0 else stop + 1
+        line_start = baseline.rfind(b"\n", 0, marker) + 1
+        # The helper definition sits at EOF. Remove its preceding blank line
+        # while preserving the file's original terminal newline. The callsite
+        # marker is inside a function and needs its preceding newline retained.
+        if not baseline[stop:].strip():
+            start_at = baseline.rfind(b"\n", 0, marker)
+            if start_at < 0:
+                start_at = 0
+        else:
+            start_at = line_start
+        scoped.append(baseline[start_at:stop])
+        baseline = baseline[:start_at] + baseline[stop:]
+
+    referenced = (has_download_hook is True or
+                  (has_download_hook is None and _dex_references_download_hooks(dex)))
+    if not referenced:
+        # The generic dispatcher calls a scoped helper, but that call cannot
+        # affect this DEX. Excluding it keeps unrelated cache keys unchanged.
+        baseline = baseline.replace(
+            b"    counts.update(rewrite_download_port(root, dex))\n", b"", 1)
+    if not scoped:
+        return baseline
+    if referenced:
+        return baseline + b"\n".join(scoped)
+    return baseline
+
+
+def _dex_references_download_hooks(dex: bytes) -> bool:
+    """Recognize every owner/name pair in the imported model, dialog and image hooks."""
+    sources = (
+        (b"Lcom/ss/android/ugc/aweme/feed/model/Video;", b"getDownloadAddr"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/ACLCommonShare;", b"getCode"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/ACLCommonShare;", b"getShowType"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/ACLCommonShare;", b"getTranscode"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/Aweme;", b"isPreventDownload"),
+        (b"Lcom/ss/android/ugc/aweme/profile/model/User;", b"isPreventDownload"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/VideoControl;", b"allowDownload"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/PhotoModeImageUrlModel;", b"ownerWatermarkImage"),
+        (b"Lcom/ss/android/ugc/aweme/feed/model/PhotoModeImageUrlModel;", b"userWatermarkImage"),
+        (b"Landroid/app/Dialog;", b"show"),
+        (b"[tiktok_logo]", b"drawBitmap"),
+    )
+    return any(owner in dex and name in dex for owner, name in sources)
+
+
 def _stamp(path: str) -> bytes:
     """A tool is the same tool while its size and date are the same."""
     try:
@@ -171,12 +231,26 @@ def _pieces(dex: bytes, dex_sha: str, smali: Smali, root: str, scratch: str) -> 
 def _copy(tree: str, into: str) -> None:
     """A copy to rewrite, leaving the kept one as it was.
 
-    On a filesystem that can share blocks this copies nothing but names;
-    anywhere else it is an ordinary copy, which is still far quicker than
-    taking the dex apart again.
+    On Unix filesystems that support reflinks, only the file names are copied.
+    Windows uses Robocopy's multithreaded copy to avoid Python's slow
+    per-file walk on the large smali trees.
     """
     shutil.rmtree(into, ignore_errors=True)
     os.makedirs(os.path.dirname(into), exist_ok=True)
+    if os.name == "nt":
+        try:
+            done = subprocess.run(
+                ["robocopy", tree, into, "/E", "/COPY:DAT", "/R:0", "/W:0",
+                 "/MT:8", "/NFL", "/NDL", "/NJH", "/NJS"],
+                capture_output=True, text=True)
+        except FileNotFoundError:
+            shutil.copytree(tree, into)
+            return
+        if done.returncode < 8:
+            return
+        shutil.rmtree(into, ignore_errors=True)
+        raise RuntimeError("Robocopy failed to copy the cached dex tree: "
+                           + done.stdout + done.stderr)
     done = subprocess.run(["cp", "-a", "--reflink=auto", tree, into],
                           capture_output=True, text=True)
     if done.returncode != 0:
@@ -252,8 +326,10 @@ def one(job: dict) -> Tuple[str, Optional[str], Dict[str, int], str]:
     os.makedirs(root, exist_ok=True)
 
     dex_sha = hashlib.sha256(dex).hexdigest()
+    download_reference = _dex_references_download_hooks(dex)
     with open(dexpatch.__file__, "rb") as handle:
-        rules = handle.read()
+        rules = _rules_for_dex(dex, handle.read(), download_reference)
+    # Color-sensitive DEX entries include a digest of the current rewrite rules.
     accent_rule_stamp = hashlib.sha256(rules).digest()
     # The locale-picker rewrite is isolated in its own source block. Keep the
     # existing cache keys for every other dex, so this focused change only

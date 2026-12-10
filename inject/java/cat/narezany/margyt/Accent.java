@@ -203,8 +203,7 @@ public final class Accent {
         int translated;
         if(colour!=0 && (int)(pair>>>32)==colour)translated=(int)pair;
         else {translated=translate(colour);table.set(index,((long)colour<<32)|(translated&0xFFFFFFFFL));}
-        int out = originOf(colour) != 0 || Palette.captures(colour, TIKTOK)
-                ? translated : Plugins.colour(translated);
+        int out = translated;
         memo = ((long) colour << 32) | (out & 0xFFFFFFFFL);
         return out;
     }
@@ -1745,16 +1744,12 @@ public final class Accent {
      * that view should be.
      */
     public static void setAlpha(View view, float alpha) {
-        long probe = Probe.start();
         float asked = Dim.alphaFor(view, alpha);
-        Probe.stop(Probe.ALPHA, probe);
         view.setAlpha(asked);
     }
 
     public static void setColor(Paint paint, int colour) {
-        long probe = Probe.start();
         int mapped = sourced(colour);
-        Probe.stop(Probe.PAINT, probe);
         paint.setColor(mapped);
     }
 

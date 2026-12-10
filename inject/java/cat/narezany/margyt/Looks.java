@@ -27,6 +27,7 @@ public final class Looks {
 
     /** As many gradients as can be on screen at once, by a wide margin. */
     static final int MOST = 64;
+    private static final char FIRST = chooseFirst();
 
     private Looks() {}
 
@@ -35,6 +36,11 @@ public final class Looks {
     /** index in this run's table -> uid */
     private static final String[] slots = new String[MOST];
     private static int taken;
+
+    private static char chooseFirst() {
+        int room = 0xF8FF - 0xE000 - MOST;
+        return (char) (0xE000 + (int) (Math.random() * room));
+    }
 
     // ------------------------------------------------------------- the data
 
@@ -79,7 +85,7 @@ public final class Looks {
     // ------------------------------------------------------ the mark a name carries
 
     private static char first() {
-        return Badges.looksFirst();
+        return FIRST;
     }
 
     /** The character that stands for this account's gradient, if it has one. */

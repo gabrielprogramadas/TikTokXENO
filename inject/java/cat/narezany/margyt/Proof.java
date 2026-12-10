@@ -127,7 +127,7 @@ public final class Proof {
             public void run() {
                 // the secret goes back with the asking, so this phone is
                 // handed its own code again rather than a new one each time
-                Net.Said said = Net.talk(Badges.SERVER + "/prove",
+                Net.Said said = Net.talk(ProfileStyles.SERVER + "/prove",
                         json("uid", uid, "holder", holder));
                 if (!said.ok()) {
                     answer(then, false, trouble(said));
@@ -166,9 +166,9 @@ public final class Proof {
             @Override
             public void run() {
                 Net.Said said = asked.length() > 0
-                        ? Net.talk(Badges.SERVER + "/prove/check",
+                        ? Net.talk(ProfileStyles.SERVER + "/prove/check",
                                 json("uid", uid, "holder", holder, "name", asked))
-                        : Net.talk(Badges.SERVER + "/prove/check",
+                        : Net.talk(ProfileStyles.SERVER + "/prove/check",
                                 json("uid", uid, "holder", holder));
                 if (!said.ok()) {
                     // whatever went wrong, the code on the card may no longer
@@ -220,7 +220,7 @@ public final class Proof {
             @Override
             public void run() {
                 try {
-                    Net.Said said = Net.talk(Badges.SERVER + "/prove",
+                    Net.Said said = Net.talk(ProfileStyles.SERVER + "/prove",
                             new JSONObject().put("uid", uid).put("holder", holder)
                                     .put("fresh", true).toString());
                     if (!said.ok()) {
@@ -246,7 +246,7 @@ public final class Proof {
     /** Ask what the code is now, in the thread that just failed a check. */
     private static void mint(String uid) {
         try {
-            Net.Said said = Net.talk(Badges.SERVER + "/prove",
+            Net.Said said = Net.talk(ProfileStyles.SERVER + "/prove",
                     json("uid", uid, "holder", holder));
             if (!said.ok()) return;
             JSONObject told = new JSONObject(said.body);

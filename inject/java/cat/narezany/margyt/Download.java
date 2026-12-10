@@ -46,7 +46,7 @@ public final class Download {
         Boolean known = cached;
         if (known != null) return known;
         Boolean read = read(KEY, true);
-        if (read == null) return true;  // match MargyT; no context means keep the safe default
+        if (read == null) return true;
         cached = read;
         return read;
     }
@@ -56,12 +56,11 @@ public final class Download {
         write(KEY, enabled);
     }
 
-    /** Whether the save button is put back on the posts that hid it. */
     public static boolean isAlways() {
         Boolean known = cachedAlways;
         if (known != null) return known;
-        Boolean read = read(KEY_ALWAYS, false);
-        if (read == null) return false;
+        Boolean read = read(KEY_ALWAYS, true);
+        if (read == null) return true;
         cachedAlways = read;
         return read;
     }

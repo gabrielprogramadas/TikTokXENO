@@ -16,7 +16,7 @@ import re
 import time
 from typing import Dict, List, Optional
 
-from . import accent as accent_module, artwork, prerecolour, dexcache, dexpatch, icon as icon_module, manifest as manifest_module, nightly, png, resadd, widget
+from . import accent as accent_module, artwork, prerecolour, dexcache, dexpatch, icon as icon_module, manifest as manifest_module, nightly, resadd, widget
 from .apkzip import Apk, STORED
 from .arsc import Arsc
 from . import axml as axml_module
@@ -26,27 +26,7 @@ from .toolchain import Toolchain
 PACKAGE = "cat.narezany.margyt"
 APP_PACKAGE = "com.zhiliaoapp.musically"
 SETTINGS_ACTIVITY = PACKAGE + ".SettingsActivity"
-STORE_ACTIVITY = PACKAGE + ".StoreActivity"
 STARTUP_PROVIDER = PACKAGE + ".MargyProvider"
-ALARM_RECEIVER = PACKAGE + ".StreakAlarm"
-# What an exact streak alarm needs: the alarm itself, a wake lock while it
-# runs, a way back after a reboot, and the question about battery savers.
-ALARM_PERMISSIONS = (
-    "android.permission.SCHEDULE_EXACT_ALARM",
-    "android.permission.USE_EXACT_ALARM",
-    "android.permission.WAKE_LOCK",
-    "android.permission.RECEIVE_BOOT_COMPLETED",
-    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
-    "android.permission.POST_NOTIFICATIONS",
-    "android.permission.ACCESS_NETWORK_STATE",
-)
-ALARM_ACTIONS = [
-    "android.intent.action.BOOT_COMPLETED",
-    "android.intent.action.MY_PACKAGE_REPLACED",
-    "android.intent.action.TIME_SET",
-    "android.intent.action.TIMEZONE_CHANGED",
-    PACKAGE + ".STREAK_FIRE",
-]
 
 # The screen the MargyT row is put at the top of. The row itself is added to
 # the view tree while the screen is drawn -- nothing patches the code that
@@ -228,7 +208,6 @@ class Build:
         # the mod is told what was moved and where from, so it can send those
         # shades on to whatever colour is chosen while the app runs
         self.write_baked_colour(moved)
-        self.write_emblem()
         self.write_icons()
         self.write_version(manifest_module.version_name(manifest), self.test)
         self.find_anchors(apk)
@@ -281,6 +260,13 @@ class Build:
             )
         if not self.lite:
             self.detail("the Xeno row goes on top of %s" % TIKTOK_SETTINGS.rsplit(".", 1)[-1])
+
+        # The lifecycle hook is the entry point for features attached to
+        # TikTok's screens, including the MargyT navigation bar. Without the
+        # provider Watch.start() is never called and those features stay inert.
+        manifest_module.add_provider(
+            manifest, STARTUP_PROVIDER, "%s.margyt" % package)
+        self.detail("%s declared: the screen lifecycle hook starts with the app" % STARTUP_PROVIDER)
 
         self.say("Provider authorities")
         renames = {}
@@ -414,38 +400,6 @@ class Build:
             )
         if keys:
             self.detail("%d shades listed for the mod to recognise" % len(keys))
-
-    def write_emblem(self) -> None:
-        """Put the badge's picture into the code.
-
-        This build adds no resources -- rewriting a 25 MB resource table is the
-        one thing it refuses to do -- so the emblem travels as bytes in a class
-        instead, and is decoded once when it is first drawn.
-        """
-        source = os.path.join(self.root, artwork.MASTER_PNG)
-        with open(source, "rb") as handle:
-            emblem = png.encode(png.decode(handle.read()).resized(256))
-        encoded = base64.b64encode(emblem).decode("ascii")
-        chunks = [encoded[at:at + 76] for at in range(0, len(encoded), 76)]
-        body = "\n                    + ".join('"%s"' % chunk for chunk in chunks)
-
-        path = os.path.join(self.root, "inject", "java", "cat", "narezany", "margyt",
-                            "Emblem.java")
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(
-                "package cat.narezany.margyt;\n\n"
-                "/**\n"
-                " * Written by the build from icon_out/. Do not edit.\n"
-                " *\n"
-                " * The badge, as a png in base64. It is here rather than in res/ because\n"
-                " * this build adds no resources to somebody else's apk.\n"
-                " */\n"
-                "final class Emblem {\n\n"
-                "    private Emblem() {}\n\n"
-                "    static final String PNG =\n            %s;\n"
-                "}\n" % body
-            )
-        self.detail("emblem: %d bytes of png in the code" % len(emblem))
 
     def write_icons(self) -> None:
         """Put the settings screen's icons into the code.
@@ -838,6 +792,7 @@ class Build:
                     or dexpatch.defines(data, dexpatch.SETTINGS_GROUP)
                     or dexpatch.defines(data, dexpatch.FEED_ITEM_LIST)
                     or dexpatch.defines(data, dexpatch.STARTER)
+                    or dexcache._dex_references_download_hooks(data)
                     or b"Lcom/ss/android/ugc/trill/language/view/AppLanguageListFragment;" in data
                     or dexpatch.holds_the_pink(data)
                     or dexpatch.reads_a_colour(data)
@@ -855,15 +810,16 @@ class Build:
         edge_speed_lock = 0
         feature_hits = {"seekbar":0,"comment copy":0,"native comment clipboard":0,"publication date":0,"visible publication date":0,"double-tap heart":0,"native heart tint":0,"comment dim exclusion":0,"ads":0}
         feature_hits["native comment text actions"]=0
+        feature_hits["MargyT native download address"]=0
+        feature_hits["MargyT download window"]=0
+        feature_hits["MargyT photo watermark sources"]=0
         feature_hits["native loading indicator"]=0
         feature_hits[dexpatch.FLAG_LABEL]=0
         feature_hits["native avatar shape"]=0
         feature_hits["native avatar ring"]=0
-        feature_hits[dexpatch.HDR_LABEL]=0
         feature_hits[dexpatch.START_LABEL]=0
         feature_hits["native missing string"]=0
         feature_hits[dexpatch.SETTINGS_LABEL]=0
-        feature_hits["native window brightness"]=0
         menu_rows=0
         kept_requests=0
         feature_hits["native card corners"]=0
@@ -898,15 +854,19 @@ class Build:
             feature_hits["native heart tint"] += sum(v for key,v in counts.items() if "LX/0HCj;" in key and "setTintColor" in key)
             feature_hits["comment dim exclusion"] += counts.get("native comment cell protection",0)
             feature_hits["native comment text actions"] += counts.get("native comment text actions",0)
+            feature_hits["MargyT native download address"] += counts.get("Video->getDownloadAddr",0)
+            feature_hits["MargyT download window"] += counts.get("Dialog->show",0)
+            feature_hits["MargyT photo watermark sources"] += sum(
+                counts.get(key,0) for key in (
+                    "PhotoModeImageUrlModel.ownerWatermarkImage",
+                    "PhotoModeImageUrlModel.userWatermarkImage"))
             feature_hits["native loading indicator"] += counts.get("native loading indicator",0)
             feature_hits[dexpatch.FLAG_LABEL] += counts.get(dexpatch.FLAG_LABEL,0)
-            feature_hits[dexpatch.HDR_LABEL] += counts.get(dexpatch.HDR_LABEL,0)
             feature_hits[dexpatch.START_LABEL] += counts.get(dexpatch.START_LABEL,0)
             feature_hits["native missing string"] += sum(v for key,v in counts.items() if "getString" in key and ("0TFu" in key or "0TVv" in key))
             feature_hits[dexpatch.SETTINGS_LABEL] += counts.get(dexpatch.SETTINGS_LABEL,0)
             menu_rows += counts.get(dexpatch.LITE_MENU_LABEL,0)
             kept_requests += counts.get(dexpatch.LITE_NET_LABEL,0)
-            feature_hits["native window brightness"] += sum(v for key,v in counts.items() if key.startswith(dexpatch.WINDOW_LABEL))
             feature_hits["native avatar ring"] += sum(v for key,v in counts.items() if key.startswith("Canvas->drawArc") and any(ring in key for ring in dexpatch.STORY_RINGS))
             feature_hits["native avatar shape"] += sum(v for key,v in counts.items() if key.startswith("Path->addCircle"))
             feature_hits["native card corners"] += counts.get("native card corners",0)
@@ -938,6 +898,15 @@ class Build:
             )
         self.detail("%d telephony call sites, %d places the accent colour was written "
                     "down, %d rewrites in all" % (calls, pink, total))
+        if not feature_hits["MargyT native download address"]:
+            raise RuntimeError("MargyT Video.getDownloadAddr() hook was not found")
+        if not feature_hits["MargyT download window"]:
+            raise RuntimeError("MargyT download-sheet hook was not found")
+        self.detail("MargyT download port: %d native save-address calls, %d sheet hooks, "
+                    "%d photo-source hooks"
+                    % (feature_hits["MargyT native download address"],
+                       feature_hits["MargyT download window"],
+                       feature_hits["MargyT photo watermark sources"]))
         self.patched_dex_count = patched_dex_count
         self.rewrite_count = total
         if self.lite:

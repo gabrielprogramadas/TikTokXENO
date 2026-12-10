@@ -1,6 +1,9 @@
 package cat.narezany.margyt;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -8,25 +11,24 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import java.util.Locale;
 
 /**
- * Tik Tok Star's own screen: the region and the three feed filters, plus the
- * icon.  It is drawn in the same material language as the row that opens it:
- * a large title, a segmented list with expressive outer corners, tonal icons
- * and switches that belong to the screen rather than to the platform.
+ * Xeno's settings screen, grouped into focused categories and using the
+ * existing in-app controls so it can run inside the prebuilt TikTok package.
  *
  * The Material Components library cannot be linked into a prebuilt apk: its
  * widgets resolve com.google.android.material.R at runtime, and those
@@ -38,9 +40,14 @@ public final class SettingsActivity extends Activity {
 
     private static final int SP = TypedValue.COMPLEX_UNIT_SP;
     private static final String[] TABS = {"Feed", "Comments", "Advanced", "Appearance"};
+    private static final String[] TAB_ICONS = {"play_circle", "chat", "tune", "palette"};
 
     private Skin skin;
     private LinearLayout pageContent;
+    private LinearLayout pageColumn;
+    private View reloadBanner;
+    private int systemTopInset;
+    private int systemBottomInset;
     private TextView[] tabButtons;
     private int selectedTab;
 
@@ -62,31 +69,45 @@ public final class SettingsActivity extends Activity {
         skin = Skin.remembered(this);
         dressTheWindow();
 
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(skin.page);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(skin.page);
+        scroll.setClipToPadding(false);
+        root.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         final LinearLayout column = new LinearLayout(this);
+        pageColumn = column;
         column.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(column, new ScrollView.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
-        setContentView(scroll);
+        reloadBanner = reloadBanner();
+        FrameLayout.LayoutParams bannerParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM);
+        bannerParams.setMargins(dp(12), 0, dp(12), dp(12));
+        root.addView(reloadBanner, bannerParams);
+        setContentView(root);
 
         // Android 15+ draws every window edge to edge; the bars are transparent
         // above, so their height has to be added here or the header sits under
         // the clock.
         scroll.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override public WindowInsets onApplyWindowInsets(View view, WindowInsets insets) {
-                column.setPadding(0, insets.getSystemWindowInsetTop(), 0,
-                        insets.getSystemWindowInsetBottom());
+                systemTopInset = insets.getSystemWindowInsetTop();
+                systemBottomInset = insets.getSystemWindowInsetBottom();
+                updateReloadBannerLayout();
                 return insets;
             }
         });
         scroll.requestApplyInsets();
 
         column.addView(backArrow());
-        column.addView(title("Settings"));
+        column.addView(hero());
         column.addView(tabBar());
         pageContent = new LinearLayout(this);
         pageContent.setOrientation(LinearLayout.VERTICAL);
@@ -156,15 +177,47 @@ public final class SettingsActivity extends Activity {
         return bar;
     }
 
-    private View title(String value) {
-        TextView view = new TextView(this);
-        view.setText(value);
-        view.setTextColor(skin.text);
-        view.setTextSize(SP, 34);
-        view.setTypeface(medium());
-        view.setLetterSpacing(-0.01f);
-        view.setPadding(dp(28), dp(8), dp(24), dp(16));
-        return view;
+    /** A compact brand header gives Xeno's settings their own identity. */
+    private View hero() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(18), dp(16), dp(18), dp(16));
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(skin.card);
+        surface.setCornerRadius(dp(24));
+        surface.setStroke(dp(1), (skin.muted() & 0x00FFFFFF) | 0x33000000);
+        card.setBackground(surface);
+
+        ImageView mark = new ImageView(this);
+        mark.setImageDrawable(SettingsGlyph.make("flare", Accent.colour()));
+        GradientDrawable markSurface = new GradientDrawable();
+        markSurface.setColor(skin.page);
+        markSurface.setCornerRadius(dp(18));
+        markSurface.setStroke(dp(1), (skin.muted() & 0x00FFFFFF) | 0x55000000);
+        mark.setBackground(markSurface);
+        int markSize = dp(52);
+        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(markSize, markSize);
+        markParams.rightMargin = dp(16);
+        card.addView(mark, markParams);
+
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        TextView brand = label("XENO");
+        brand.setTextSize(SP, 22);
+        brand.setLetterSpacing(0.12f);
+        brand.setTextColor(skin.text);
+        words.addView(brand);
+        TextView subtitle = detail(Text.XENO_SUBTITLE);
+        subtitle.setPadding(0, dp(3), 0, 0);
+        words.addView(subtitle);
+        card.addView(words, grow());
+
+        LinearLayout.LayoutParams outer = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        outer.setMargins(dp(16), dp(8), dp(16), dp(8));
+        card.setLayoutParams(outer);
+        return card;
     }
 
     private View section(String value) {
@@ -197,6 +250,13 @@ public final class SettingsActivity extends Activity {
             button.setTypeface(medium());
             button.setGravity(Gravity.CENTER);
             button.setPadding(dp(16), dp(10), dp(16), dp(10));
+            button.setCompoundDrawablePadding(dp(6));
+            android.graphics.drawable.Drawable glyph = SettingsGlyph.make(TAB_ICONS[i], skin.muted());
+            if (glyph != null) {
+                int size = dp(16);
+                glyph.setBounds(0, 0, size, size);
+                button.setCompoundDrawablesRelative(glyph, null, null, null);
+            }
             button.setFocusable(true);
             button.setClickable(true);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -223,6 +283,13 @@ public final class SettingsActivity extends Activity {
                 background.setColor(selected ? accentTonal() : skin.card);
                 tabButtons[i].setBackground(background);
                 tabButtons[i].setTextColor(selected ? onAccent() : skin.text);
+                android.graphics.drawable.Drawable glyph = SettingsGlyph.make(
+                        TAB_ICONS[i], selected ? onAccent() : skin.muted());
+                if (glyph != null) {
+                    int size = dp(16);
+                    glyph.setBounds(0, 0, size, size);
+                    tabButtons[i].setCompoundDrawablesRelative(glyph, null, null, null);
+                }
                 tabButtons[i].setSelected(selected);
             }
         }
@@ -267,17 +334,49 @@ public final class SettingsActivity extends Activity {
                         @Override public void set(boolean on) { Comments.setNewUiEnabled(on); }
                     }));
         } else if (tab == 2) {
-            group.addView(toggleRow("download", Text.DL_NO_WATERMARK,
+            group.addView(toggleRow("download", Text.DOWNLOAD_WINDOW,
+                    VideoActions.windowOn(), new Setting() {
+                        @Override public void set(boolean on) { VideoActions.setWindow(on); }
+                    }));
+            group.addView(toggleRow("download", Text.DOWNLOAD_ALWAYS,
+                    Download.isAlways(), new Setting() {
+                        @Override public void set(boolean on) { Download.setAlways(on); }
+                    }));
+            group.addView(toggleRow("download", Text.DOWNLOAD_NO_WATERMARK,
                     Download.isEnabled(), new Setting() {
                         @Override public void set(boolean on) {
                             Download.setEnabled(on);
                         }
+                    }));
+            group.addView(toggleRow("account_circle", Text.AVATAR_BUTTON,
+                    Avatars.isEnabled(), new Setting() {
+                        @Override public void set(boolean on) { Avatars.setEnabled(on); }
                     }));
             group.addView(regionRow());
             group.addView(countryRow());
         } else {
             group.addView(accentRow());
             group.addView(iconRow());
+            group.addView(toggleRow("tune", Text.NAV_CAPSULE,
+                    NavBar.isEnabled(), new Setting() {
+                        @Override public void set(boolean on) { NavBar.setEnabled(on); }
+                    }));
+            group.addView(toggleRow("play_circle", Text.MD3_FEED,
+                    Md3.isOn(Md3.KEY_FEED), new Setting() {
+                        @Override public void set(boolean on) { Md3.set(Md3.KEY_FEED, on); }
+                    }));
+            group.addView(toggleRow("account_circle", Text.MD3_PROFILE,
+                    Md3.isOn(Md3.KEY_PROFILE), new Setting() {
+                        @Override public void set(boolean on) { Md3.set(Md3.KEY_PROFILE, on); }
+                    }));
+            group.addView(toggleRow("chat", Text.MD3_INBOX,
+                    Md3.isOn(Md3.KEY_INBOX), new Setting() {
+                        @Override public void set(boolean on) { Md3.set(Md3.KEY_INBOX, on); }
+                    }));
+            group.addView(toggleRow("tune", Text.MD3_ICONS,
+                    Md3.isOn(Md3.KEY_ICONS), new Setting() {
+                        @Override public void set(boolean on) { Md3.set(Md3.KEY_ICONS, on); }
+                    }));
         }
         return group;
     }
@@ -308,6 +407,7 @@ public final class SettingsActivity extends Activity {
                 Margy.setEnabled(checked);
                 setRegionLit(checked, true);
                 refresh();
+                restartNotice();
             }
         });
         row.addView(regionToggle);
@@ -365,6 +465,7 @@ public final class SettingsActivity extends Activity {
                     ((Expressive.Badge) lead).set(checked, true);
                 }
                 setting.set(checked);
+                restartNotice();
             }
         });
         row.addView(toggle);
@@ -515,8 +616,10 @@ public final class SettingsActivity extends Activity {
             panel.option(name(country) + "  \u00B7  " + iso.toUpperCase(Locale.ROOT),
                     iso.equals(current), false, new Panel.Click() {
                         @Override public void on() {
+                            boolean changed = !iso.equals(Margy.iso());
                             Margy.setIso(iso);
                             refresh();
+                            if (changed) restartNotice();
                         }
                     });
         }
@@ -688,9 +791,94 @@ public final class SettingsActivity extends Activity {
         return Accent.colour();
     }
 
+    private View reloadBanner() {
+        LinearLayout banner = new LinearLayout(this);
+        banner.setOrientation(LinearLayout.HORIZONTAL);
+        banner.setGravity(Gravity.CENTER_VERTICAL);
+        banner.setPadding(dp(16), dp(10), dp(10), dp(10));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(skin.card);
+        background.setCornerRadius(dp(20));
+        background.setStroke(dp(1), (skin.muted() & 0x00FFFFFF) | 0x55000000);
+        banner.setBackground(background);
+        banner.setElevation(dp(8));
+
+        TextView message = new TextView(this);
+        message.setText("Reinicie o aplicativo para aplicar completamente as alterações.");
+        message.setTextColor(skin.text);
+        message.setTextSize(SP, 13);
+        message.setIncludeFontPadding(false);
+        LinearLayout.LayoutParams messageParams = grow();
+        messageParams.rightMargin = dp(10);
+        banner.addView(message, messageParams);
+
+        TextView reload = new TextView(this);
+        reload.setText("Reload");
+        reload.setTextColor(onAccent());
+        reload.setTextSize(SP, 14);
+        reload.setTypeface(medium());
+        reload.setGravity(Gravity.CENTER);
+        reload.setPadding(dp(16), dp(10), dp(16), dp(10));
+        reload.setContentDescription("Reload the app to apply settings");
+        GradientDrawable button = new GradientDrawable();
+        button.setColor(Accent.colour());
+        button.setCornerRadius(dp(16));
+        reload.setBackground(button);
+        Motion.press(reload);
+        reload.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { reloadApp(); }
+        });
+        banner.addView(reload);
+        banner.setVisibility(View.GONE);
+        return banner;
+    }
+
+    private void updateReloadBannerLayout() {
+        boolean visible = reloadBanner != null && reloadBanner.getVisibility() == View.VISIBLE;
+        if (pageColumn != null) {
+            pageColumn.setPadding(0, systemTopInset, 0,
+                    systemBottomInset + (visible ? dp(84) : 0));
+        }
+        if (reloadBanner != null
+                && reloadBanner.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams params =
+                    (FrameLayout.LayoutParams) reloadBanner.getLayoutParams();
+            params.bottomMargin = systemBottomInset + dp(12);
+            reloadBanner.setLayoutParams(params);
+        }
+    }
+
     private void restartNotice() {
-        Toast.makeText(this, "Reinicie o aplicativo para aplicar completamente as alterações.",
-                Toast.LENGTH_SHORT).show();
+        if (reloadBanner == null) return;
+        reloadBanner.setVisibility(View.VISIBLE);
+        updateReloadBannerLayout();
+    }
+
+    private void reloadApp() {
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
+            if (launch == null) {
+                recreate();
+                return;
+            }
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            int flags = PendingIntent.FLAG_CANCEL_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent restart = PendingIntent.getActivity(this, 0, launch, flags);
+            AlarmManager alarm = (AlarmManager) getSystemService(ALARM_SERVICE);
+            if (alarm == null) {
+                startActivity(launch);
+                finishAffinity();
+                return;
+            }
+            alarm.set(AlarmManager.ELAPSED_REALTIME,
+                    SystemClock.elapsedRealtime() + 600L, restart);
+            finishAffinity();
+            android.os.Process.killProcess(android.os.Process.myPid());
+        } catch (Throwable error) {
+            Diary.note("reload: " + error);
+            try { recreate(); } catch (Throwable ignored) {}
+        }
     }
 
     private int onAccent() {
@@ -740,12 +928,6 @@ public final class SettingsActivity extends Activity {
 
     /** AccountAppearance asks the screen on top to redraw; this screen has nothing to redraw. */
     public void accountAppearanceChanged() {}
-
-    /** The store asks for a restart after installing a plugin; there are no plugins here. */
-    public static void restartOwed() {}
-
-    /** Tutorial drives the old tour by step number; there is no tour here. */
-    public void tutorialStep(int step) {}
 
     /** What a switch row changes. */
     private interface Setting {

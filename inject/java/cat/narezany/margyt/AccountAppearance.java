@@ -38,16 +38,16 @@ public final class AccountAppearance {
         if(selected==null && valid(context.getSharedPreferences(Margy.PREFS,0).getString(Account.KEY_ID,"")))prefs(context);
         selected=next;
         prefs(context);
+        ProfileStyles.refresh();
         Accent.reload();AppearanceColors.reload();Fonts.reload();Themes.forget();LikeColors.reload();
         FeedRail.reloadSettings();
         FeedBlacklist.reload();PlayerTools.accountChanged();
-        VideoActions.accountChanged();PinnedFriends.reload();ProfileLayout.reload();MessageTimes.reload();ModNotifications.reload();Repost.reload();
+        VideoActions.accountChanged();ProfileLayout.reload();MessageTimes.reload();ModNotifications.reload();Repost.reload();
         new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{
             if (change != revision) return;
             Themes.repaintVisible();Accent.refreshLikeViews();
             android.app.Activity activity=Screen.now();
             if(activity instanceof SettingsActivity)((SettingsActivity)activity).accountAppearanceChanged();
-            Plugins.accountChanged(uid);
         });
     }
     public static SharedPreferences prefs(Context context) {
@@ -93,7 +93,7 @@ public final class AccountAppearance {
         }catch(Throwable error){Diary.note("settings: could not bring a file over: "+error);}
     }
     static boolean appearanceKey(String key) {
-        return key.equals("streak_send_minute") || key.startsWith("notify_") || key.startsWith("friends_") || key.equals("message_times") || key.startsWith("repost_") || key.equals("profile_layout") || key.startsWith("rail_") || key.startsWith("player_") || key.startsWith("dl_") || key.equals("frame_quality") || key.startsWith("feed_blocked_") || key.equals("accent") || key.equals("accent_custom") || key.startsWith("appearance_color_") || key.startsWith("theme_")
+        return key.startsWith("notify_") || key.equals("message_times") || key.startsWith("repost_") || key.equals("profile_layout") || key.startsWith("rail_") || key.startsWith("player_") || key.startsWith("dl_") || key.equals("frame_quality") || key.startsWith("feed_blocked_") || key.equals("accent") || key.equals("accent_custom") || key.startsWith("appearance_color_") || key.startsWith("theme_")
             || key.equals("font") || key.equals("font_emoji") || key.equals("like_color") || key.equals("comment_like_color")
             || key.startsWith("profile_gradient_") || key.startsWith("profile_nickname_")
             || key.startsWith("profile_badge_") || key.startsWith("profile_crown_") || key.startsWith("profile_share") || key.equals("profile_display_name");

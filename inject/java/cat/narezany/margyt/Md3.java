@@ -62,6 +62,10 @@ final class Md3 {
     private static final int FEED = 0, PROFILE = 1, INBOX = 2, ICONS = 3;
     private static final Boolean[] ON = new Boolean[KEYS.length];
 
+    static void reloadSettings() {
+        java.util.Arrays.fill(ON, null);
+    }
+
     static boolean isOn(String key) {
         for (int i = 0; i < KEYS.length; i++) if (KEYS[i].equals(key)) return on(i);
         return false;
@@ -83,9 +87,9 @@ final class Md3 {
         Boolean known = ON[which];
         if (known != null) return known;
         Context context = Margy.context();
-        if (context == null) return which == PROFILE || which == INBOX;  // too early to know; not remembered
-        // the profile and the inbox unless switched off; the feed and its icons only when switched on
-        boolean value = which == PROFILE || which == INBOX;
+        if (context == null) return false;  // too early to know; not remembered
+        // Material 3 is opt-in for every surface.
+        boolean value = false;
         try {
             value = context.getSharedPreferences(Margy.PREFS, Context.MODE_PRIVATE).getBoolean(KEYS[which], value);
         } catch (Throwable ignored) {

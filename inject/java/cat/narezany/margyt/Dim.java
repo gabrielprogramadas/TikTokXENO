@@ -116,7 +116,6 @@ public final class Dim {
         if (!immediate && previousRoot == root && now - last < QUIET) return;
         last = now;
         lastRoot = new java.lang.ref.WeakReference<View>(root);
-        long probe=Probe.start();
         try {
             viewportWidth=root.getWidth();viewportHeight=root.getHeight();
             // No hierarchy work for a background window.
@@ -172,9 +171,7 @@ public final class Dim {
             fadeChrome(content==null ? root : content,alpha,0);
         } catch (Throwable error) {
             Diary.note("dim: " + error);
-        } finally {inspection=null;passInspection.clear();commentSources.clear();finishPass();
-            Probe.stop(Probe.DIM_PASS,probe);
-        }
+        } finally {inspection=null;passInspection.clear();commentSources.clear();finishPass();}
     }
 
     /** Memoize subtree protection once per pass rather than rescanning each ancestor. */
@@ -445,12 +442,10 @@ public final class Dim {
                 long at=android.os.SystemClock.uptimeMillis();
                 if (dirty[0] && at-printed[0]>=48L && root.hasWindowFocus()) {
                     Activity current = held.get();printed[0]=at;
-                    dirty[0]=false;long probe=Probe.start();int next=layoutFingerprint(root,0);Probe.stop(Probe.DIM_PRINT,probe);
+                    dirty[0]=false;int next=layoutFingerprint(root,0);
                     if(current!=null && root.isAttachedToWindow() && next!=shape[0]){shape[0]=next;applyNow(current);}
                 }
-                long probe=Probe.start();
                 reconcile();
-                Probe.stop(Probe.DIM_FRAME,probe);
                 // Live-photo transitions may request another layout every frame.
                 // Never suppress their draw while waiting for that future layout.
                 return true;

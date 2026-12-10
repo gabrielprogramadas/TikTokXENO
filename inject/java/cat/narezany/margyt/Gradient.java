@@ -34,6 +34,7 @@ public final class Gradient {
     public static int[] mine() {
         String uid = Account.id();
         int[] have = uid == null ? null : Looks.of(uid);
+        if (uid != null && have == null) ProfileStyles.refresh();
         return have == null ? null : have.clone();
     }
 
@@ -64,12 +65,12 @@ public final class Gradient {
                 try {
                     JSONArray list = new JSONArray();
                     for (Integer colour : colours) list.put(hex(colour));
-                    Net.Said said = Net.talk(Badges.SERVER + "/gradient",
+                    Net.Said said = Net.talk(ProfileStyles.SERVER + "/gradient",
                             new JSONObject().put("uid", uid).put("token", token)
                                     .put("colours", list).toString());
                     if (said.ok()) {
                         ok = true;
-                        Badges.refresh();
+                        ProfileStyles.refresh();
                     } else {
                         trouble = Mine.asksForProof(said)
                                 ? Mine.PROVE : Text.GRADIENT_REFUSED;
@@ -97,11 +98,11 @@ public final class Gradient {
                 boolean ok = false;
                 String trouble = Text.GRADIENT_REFUSED;
                 try {
-                    Net.Said said = Net.talk(Badges.SERVER + "/gradient",
+                    Net.Said said = Net.talk(ProfileStyles.SERVER + "/gradient",
                             new JSONObject().put("uid", uid).put("token", token)
                                     .toString());
                     ok = said.ok();
-                    if (ok) Badges.refresh();
+                    if (ok) ProfileStyles.refresh();
                     else if (Mine.asksForProof(said)) trouble = Mine.PROVE;
                 } catch (Throwable error) {
                     Diary.note("gradient: " + error);

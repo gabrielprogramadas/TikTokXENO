@@ -8,7 +8,6 @@ public class Aweme {
         throw new UnsupportedOperationException("stub");
     }
 
-    /** The per-post ban on saving it. */
     public boolean isPreventDownload() {
         throw new UnsupportedOperationException("stub");
     }
