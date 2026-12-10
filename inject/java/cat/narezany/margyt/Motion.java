@@ -31,9 +31,41 @@ final class Motion {
                 target.animate().scaleX(down ? 0.985f : 1f).scaleY(down ? 0.985f : 1f)
                         .setDuration(down ? 80L : 140L)
                         .setInterpolator(new android.view.animation.PathInterpolator(0.2f,0f,0f,1f)).start();
+                if (action == android.view.MotionEvent.ACTION_UP && target.isEnabled()) {
+                    rotateFirstBadge(target);
+                }
             }
             return false;
         });
+    }
+
+    /** Rotate only the Material glyph; its expressive background stays still. */
+    static void rotate(android.view.View view) {
+        view.animate().cancel();
+        view.setRotation(0f);
+        if (!enabled(view.getContext())) return;
+        view.animate().rotation(180f).setDuration(220L)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.2f,0f,0f,1f))
+                .withEndAction(() -> view.setRotation(0f)).start();
+    }
+
+    private static boolean rotateFirstBadge(android.view.View view) {
+        if (view instanceof Expressive.Badge) {
+            ((Expressive.Badge) view).rotateGlyph();
+            return true;
+        }
+        if (view instanceof android.widget.ImageView
+                && ((android.widget.ImageView) view).getDrawable() instanceof SettingsGlyph) {
+            rotate(view);
+            return true;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (rotateFirstBadge(group.getChildAt(i))) return true;
+            }
+        }
+        return false;
     }
     static void change(android.view.View view) {
         if(!enabled(view.getContext()))return;

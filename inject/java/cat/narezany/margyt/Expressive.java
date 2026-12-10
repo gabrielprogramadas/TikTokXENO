@@ -309,7 +309,9 @@ final class Expressive {
         private final Drawable glyph;
         private final int fillOff, fillOn, inkOff, inkOn;
         private float state;
+        private float glyphRotation;
         private ValueAnimator motion;
+        private ValueAnimator glyphMotion;
 
         Badge(Context context, int kind, Drawable glyph, int sizeDp,
               int fillOff, int fillOn, int inkOff, int inkOn) {
@@ -344,6 +346,29 @@ final class Expressive {
             motion.start();
         }
 
+        /** Give the glyph a short turn without rotating its decorative shape. */
+        void rotateGlyph() {
+            if (glyph == null || !Motion.enabled(getContext())) return;
+            if (glyphMotion != null) glyphMotion.cancel();
+            glyphMotion = ValueAnimator.ofFloat(glyphRotation, glyphRotation + 180f);
+            glyphMotion.setDuration(220L);
+            glyphMotion.setInterpolator(new DecelerateInterpolator());
+            glyphMotion.addUpdateListener(a -> {
+                glyphRotation = (Float) a.getAnimatedValue();
+                invalidate();
+            });
+            glyphMotion.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator animation) {
+                    if (glyphMotion == animation) {
+                        glyphRotation = 0f;
+                        glyphMotion = null;
+                        invalidate();
+                    }
+                }
+            });
+            glyphMotion.start();
+        }
+
         @Override
         protected void onMeasure(int widthSpec, int heightSpec) {
             setMeasuredDimension(size, size);
@@ -362,7 +387,10 @@ final class Expressive {
                 glyph.setBounds(Math.round(cx - glyphSize / 2f), Math.round(cy - glyphSize / 2f),
                         Math.round(cx + glyphSize / 2f), Math.round(cy + glyphSize / 2f));
                 glyph.setColorFilter(state < 0.5f ? inkOff : inkOn, PorterDuff.Mode.SRC_IN);
+                int save = canvas.save();
+                canvas.rotate(glyphRotation, cx, cy);
                 glyph.draw(canvas);
+                canvas.restoreToCount(save);
             }
         }
 
@@ -371,6 +399,10 @@ final class Expressive {
             if (motion != null) {
                 motion.cancel();
                 motion = null;
+            }
+            if (glyphMotion != null) {
+                glyphMotion.cancel();
+                glyphMotion = null;
             }
             super.onDetachedFromWindow();
         }

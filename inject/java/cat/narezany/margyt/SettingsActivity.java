@@ -51,9 +51,12 @@ public final class SettingsActivity extends Activity {
     private View reloadBanner;
     private int systemTopInset;
     private int systemBottomInset;
-    private TextView[] tabButtons;
+    private LinearLayout[] tabButtons;
+    private ImageView[] tabGlyphs;
+    private TextView[] tabLabels;
     private HorizontalScrollView categoryScroll;
     private int selectedTab;
+    private boolean hasShownTab;
 
     private M3Switch regionToggle;
     private Expressive.Badge regionBadge;
@@ -241,22 +244,32 @@ public final class SettingsActivity extends Activity {
 
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabButtons = new TextView[TABS.length];
+        tabButtons = new LinearLayout[TABS.length];
+        tabGlyphs = new ImageView[TABS.length];
+        tabLabels = new TextView[TABS.length];
         for (int i = 0; i < TABS.length; i++) {
             final int index = i;
-            TextView button = new TextView(this);
-            button.setText(TABS[i]);
-            button.setTextSize(SP, 14);
-            button.setTypeface(medium());
+            LinearLayout button = new LinearLayout(this);
+            button.setOrientation(LinearLayout.HORIZONTAL);
             button.setGravity(Gravity.CENTER);
             button.setPadding(dp(16), dp(10), dp(16), dp(10));
-            button.setCompoundDrawablePadding(dp(6));
+            ImageView glyphView = new ImageView(this);
             android.graphics.drawable.Drawable glyph = SettingsGlyph.make(TAB_ICONS[i], skin.muted());
             if (glyph != null) {
                 int size = dp(16);
                 glyph.setBounds(0, 0, size, size);
-                button.setCompoundDrawablesRelative(glyph, null, null, null);
+                glyphView.setImageDrawable(glyph);
             }
+            LinearLayout.LayoutParams glyphParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+            glyphParams.rightMargin = dp(6);
+            button.addView(glyphView, glyphParams);
+            TextView labelView = new TextView(this);
+            labelView.setText(TABS[i]);
+            labelView.setTextSize(SP, 14);
+            labelView.setTypeface(medium());
+            labelView.setGravity(Gravity.CENTER);
+            button.addView(labelView);
+            button.setContentDescription(TABS[i]);
             button.setFocusable(true);
             button.setClickable(true);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -264,6 +277,9 @@ public final class SettingsActivity extends Activity {
             params.setMargins(dp(4), dp(4), dp(4), dp(4));
             tabs.addView(button, params);
             tabButtons[i] = button;
+            tabGlyphs[i] = glyphView;
+            tabLabels[i] = labelView;
+            Motion.touch(button);
             button.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { showTab(index); }
             });
@@ -274,7 +290,10 @@ public final class SettingsActivity extends Activity {
     }
 
     private void showTab(int index) {
+        final int previousTab = selectedTab;
+        final boolean changedTab = hasShownTab && previousTab != index;
         selectedTab = index;
+        hasShownTab = true;
         if (tabButtons != null) {
             for (int i = 0; i < tabButtons.length; i++) {
                 boolean selected = i == index;
@@ -282,17 +301,20 @@ public final class SettingsActivity extends Activity {
                 background.setCornerRadius(dp(24));
                 background.setColor(selected ? accentTonal() : skin.card);
                 tabButtons[i].setBackground(background);
-                tabButtons[i].setTextColor(selected ? onAccent() : skin.text);
+                tabLabels[i].setTextColor(selected ? onAccent() : skin.text);
                 android.graphics.drawable.Drawable glyph = SettingsGlyph.make(
                         TAB_ICONS[i], selected ? onAccent() : skin.muted());
                 if (glyph != null) {
                     int size = dp(16);
                     glyph.setBounds(0, 0, size, size);
-                    tabButtons[i].setCompoundDrawablesRelative(glyph, null, null, null);
+                    tabGlyphs[i].setImageDrawable(glyph);
                 }
                 tabButtons[i].setSelected(selected);
             }
-            final TextView selectedButton = tabButtons[index];
+            if (changedTab) {
+                Motion.change(tabButtons[index]);
+            }
+            final LinearLayout selectedButton = tabButtons[index];
             if (categoryScroll != null) {
                 categoryScroll.post(new Runnable() {
                     @Override public void run() {
@@ -306,11 +328,17 @@ public final class SettingsActivity extends Activity {
         }
         if (pageContent == null) return;
 
-        pageContent.removeAllViews();
-        pageContent.addView(categoryHeader(TABS[index]));
-        populateTab(index);
-        if (index == 5) pageContent.addView(note());
-        refresh();
+        Runnable render = new Runnable() {
+            @Override public void run() {
+                pageContent.removeAllViews();
+                pageContent.addView(categoryHeader(TABS[index]));
+                populateTab(index);
+                if (index == 5) pageContent.addView(note());
+                refresh();
+            }
+        };
+        if (changedTab) Motion.navigate(pageContent, index > previousTab ? 1f : -1f, render);
+        else render.run();
     }
 
     // -------------------------------------------------------------- lists

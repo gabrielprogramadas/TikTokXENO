@@ -348,6 +348,7 @@ final class Panel {
                 try { then.on(); } catch (Throwable error) { Diary.note("panel: " + error); }
             }
         });
+        Motion.touch(row);
         LinearLayout.LayoutParams where = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (hero) {
